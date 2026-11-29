@@ -229,15 +229,8 @@ export default function PreviewPaySheet({
         { key: "all", name: "전부 받기 패키지", desc: "재회 분석 + 카톡 분석 + 120쪽 심층 리포트 (카톡 대화는 결제 후 올려요)", price: CHAT_ALL_PRICE_KRW, regular: RITUAL_REGULAR_PRICE_KRW + CHAT_PRICE_KRW + BOOK_PRICE_KRW },
       ]
     : [];
-  /* 처음 열 때는 추천(두 번째)을 골라 둠 (주소로 상품을 정해 들어온 경우 제외) */
-  const picked = useRef(false);
-  useEffect(() => {
-    if (!open || picked.current || !ready) return;
-    picked.current = true;
-    const q = new URL(window.location.href).searchParams.get("pay");
-    if (!q && want === "message" && loadWant() !== "all") setWant(sec);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, ready]);
+  /* 11/30 운영자 요청(B-1): 손님이 누른 상품(19,900원)을 그대로 기본 선택 — 42,900원이 미리 골라져 있으면 가격에 놀라 이탈.
+     예전 '추천(두 번째) 자동 선택'은 뺌. 주소(?pay=)·'전부 받기'로 들어온 경우는 위 초기값 그대로. */
 
   /* 미리보기 화면의 fade-in(transform) 안에서는 fixed 가 화면이 아니라 페이지 맨 아래에 붙는다
      → 시트는 body 바로 아래에 그린다 */
