@@ -38,13 +38,13 @@ function Bubbles({ lines, name = "그 사람" }: { lines: Line[]; name?: string 
   );
 }
 
-/** 11/29: 예시 말풍선 밑 월화의 한 줄 (캐릭터가 직접 읽어 주는 느낌) */
+/** 11/29: 예시 말풍선 밑 서아의 한 줄 (캐릭터가 직접 읽어 주는 느낌) */
 function WolhwaNote({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2">
-      <img src="/wolhwa/v4/avatar.webp" alt="월화" className="h-7 w-7 shrink-0 rounded-full border border-[#e46b8a]/50 object-cover" />
+      <img src="/wolhwa/seoa/avatar.webp" alt="서아" className="h-7 w-7 shrink-0 rounded-full border border-[#e46b8a]/50 object-cover" />
       <p className="rounded-2xl rounded-tl-md border border-[#e46b8a]/30 bg-[#2a1820] px-3 py-2 text-[0.78rem] leading-[1.6] text-[#f3d6de]">
-        <b className="mr-1 text-[#ff8fab]">월화</b>
+        <b className="mr-1 text-[#ff8fab]">서아</b>
         {children}
       </p>
     </div>
@@ -151,7 +151,7 @@ export default function ChatLanding({
     const ios: IntersectionObserver[] = [];
     if (typeof IntersectionObserver === "undefined") return;
     if (heroCtaRef.current) {
-      /* 11/29: 첫 화면에 월화 그림이 들어가 큰 버튼이 화면 아래로 밀림 → 큰 버튼이 화면에 보이지 않을 때는 항상 하단 버튼 */
+      /* 11/29: 첫 화면에 서아 그림이 들어가 큰 버튼이 화면 아래로 밀림 → 큰 버튼이 화면에 보이지 않을 때는 항상 하단 버튼 */
       const io = new IntersectionObserver((es) => {
         setHeroVisible(es.some((e) => e.isIntersecting));
         setPastHero(es.some((e) => !e.isIntersecting && e.boundingClientRect.top < 0));
@@ -197,16 +197,16 @@ export default function ChatLanding({
       {/* 히어로 */}
       {/* 11/28 운영자 요청: 재회 분석 첫 화면처럼 '현실감' 있게 — 질문 3줄 → 진짜 카톡 같은 카드 → 누적 고객 → 큰 버튼.
           첫 화면에는 금액을 절대 보이지 않는다 (금액은 아래 구간·따라다니는 버튼에만). */}
-      {/* 11/29 운영자 요청(청월당 시아 비교): 캐릭터가 없어 심심함 → 월화가 첫 화면에서 직접 맞이하고, 예시 말풍선마다 월화가 한 줄 읽어 줌.
+      {/* 11/29 운영자 요청(청월당 시아 비교): 캐릭터가 없어 심심함 → 서아가 첫 화면에서 직접 맞이하고, 예시 말풍선마다 서아가 한 줄 읽어 줌.
           말투 원칙: 상대 마음은 '가능성'으로만, 단정·보장 없음. */}
       <section className="relative overflow-hidden">
         <div className="relative mx-auto h-[min(40svh,360px)] w-full max-w-[560px]" aria-hidden>
-          <img src="/wolhwa/v4/explain.webp" alt="" className="h-full w-full object-cover object-[50%_18%]" />
+          <img src="/wolhwa/seoa/hero.webp" alt="" className="h-full w-full object-cover object-[50%_12%]" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0e0b0d]/30 via-transparent to-[#0e0b0d]" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#0e0b0d]" />
         </div>
         <div className="relative mx-auto -mt-16 w-full max-w-[560px] px-5 pb-8 text-center">
-          <p className="inline-block rounded-full border border-[#e8b04a]/40 bg-[#0e0b0d]/70 px-3.5 py-1 text-[0.78rem] text-[#e8c886] backdrop-blur">月下緣 월화의 카톡 대화 읽기</p>
+          <p className="inline-block rounded-full border border-[#e8b04a]/40 bg-[#0e0b0d]/70 px-3.5 py-1 text-[0.78rem] text-[#e8c886] backdrop-blur">月下緣 서아의 카톡 대화 읽기</p>
           <p className="mt-4 text-[0.95rem] font-bold text-[#e46b8a]">혹시 오늘도,</p>
           <h1 className="font-display mt-2 text-[1.5rem] leading-[1.45] text-[#efe6d8]">
             <SplitWords text={"'응' 한 글자에\n하루 종일\n마음이 쓰였나요?"} />
@@ -216,7 +216,7 @@ export default function ChatLanding({
             <br />그 숫자 뒤의 마음은 제가 같이 읽어 드릴게요.
           </p>
 
-          {/* 진짜 카톡 같은 대화 카드 (예시 화면) + 월화의 한 줄 */}
+          {/* 진짜 카톡 같은 대화 카드 (예시 화면) + 서아의 한 줄 */}
           <InView className="reveal mx-auto mt-6 max-w-[340px] rounded-[1.6rem] border border-white/10 bg-[#1a1618]/85 p-4 text-left shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur">
             <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
               <span className="h-8 w-8 rounded-[0.7rem] bg-white/15" aria-hidden />
@@ -254,7 +254,7 @@ export default function ChatLanding({
                 <b className="mx-0.5 text-[1.1rem] text-[#ff8fab] [text-shadow:0_0_12px_rgba(255,143,171,0.5)]">
                   <RollingCount value={visitors} />
                 </b>
-                명이 월화를 찾았어요
+                명이 월하연을 찾았어요
                 <span aria-hidden className="absolute -bottom-[5px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b border-r border-[#e46b8a]/40 bg-[#1d181b]" />
               </p>
             </div>
@@ -280,7 +280,7 @@ export default function ChatLanding({
           {[
             ["대화 내보내기", "카톡 대화방 → 메뉴 → 대화 내보내기 (텍스트만). 인스타 DM 파일도 돼요."],
             ["파일 올리고 무료 숫자 분석", "주별 대화 온도, 먼저 연락한 횟수, 답장 시간 변화를 바로 보여 드려요. 이 단계는 무료예요."],
-            ["해석 리포트 받기", "결제하면 1~2분 안에 월화가 대화 전체를 읽고 해석과 다음 메시지까지 정리해 드려요."],
+            ["해석 리포트 받기", "결제하면 1~2분 안에 서아가 대화 전체를 읽고 해석과 다음 메시지까지 정리해 드려요."],
           ].map(([t, d], i) => (
             <InView as="li" key={t} className="reveal fx-glass flex gap-3 rounded-2xl px-4 py-4" style={{ transitionDelay: `${i * 120}ms` }}>
               <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e46b8a] to-[#8a2442] text-[1rem] font-bold">{i + 1}</span>
@@ -319,7 +319,7 @@ export default function ChatLanding({
       {/* 11/28 경쟁사 비교 후 추가: 개인정보 약속 (실제 처리 방식 그대로 — lib/chat/store.ts deleteChatImages·sweepStaleChatImages) */}
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e8b04a]">Privacy</p>
-        <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"카톡, 올려도 괜찮을까요?\n월화가 지키는 세 가지"} />
+        <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"카톡, 올려도 괜찮을까요?\n서아가 지키는 세 가지"} />
         <div className="mt-5 flex flex-col gap-2.5">
           {[
             ["01", "무료 숫자는 내 휴대폰 안에서", "답장 시간·먼저 연락한 횟수 같은 무료 분석은 휴대폰 안에서 계산해요. 서버로 보내지 않아요."],
@@ -404,7 +404,7 @@ export default function ChatLanding({
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"리포트에는\n이런 것들이 담겨요"} />
         <div className="fx-glass mt-5 rounded-[24px] px-5 py-5">
           <ol className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[0.84rem]">
-            {["월화의 총평", "두 사람의 대화 온도", "대화의 균형", "대화가 달라진 지점", "그 사람 마음의 가능성", "말과 행동의 온도차", "그 사람의 신호", "앞으로의 흐름", "내가 잘하고 있는 것", "내 말 습관", "지금 보내면 안 되는 말", "다음에 보낼 메시지", "반응별 다음 행동", "실천 계획"].map((t, i) => (
+            {["서아의 총평", "두 사람의 대화 온도", "대화의 균형", "대화가 달라진 지점", "그 사람 마음의 가능성", "말과 행동의 온도차", "그 사람의 신호", "앞으로의 흐름", "내가 잘하고 있는 것", "내 말 습관", "지금 보내면 안 되는 말", "다음에 보낼 메시지", "반응별 다음 행동", "실천 계획"].map((t, i) => (
               <li key={t} className="flex items-baseline gap-2">
                 <span className="w-5 shrink-0 text-right font-semibold tabular-nums text-[#e8b04a]">{i + 1}</span>
                 <span className="text-white/85">{t}</span>
@@ -425,7 +425,7 @@ export default function ChatLanding({
         <div className="fx-glass mt-5 overflow-hidden rounded-[24px]">
           <div className="grid grid-cols-[1fr_1fr] border-b border-white/10 text-[0.78rem] font-semibold">
             <p className="px-4 py-3 text-white/50">몇 줄 붙여넣기</p>
-            <p className="bg-[#e46b8a]/10 px-4 py-3 text-[#e46b8a]">월화 카톡 분석</p>
+            <p className="bg-[#e46b8a]/10 px-4 py-3 text-[#e46b8a]">서아 카톡 분석</p>
           </div>
           {[
             ["내가 고른 몇 줄만 봐요", "대화 파일 전체를 날짜·시각까지 읽어요"],
@@ -488,7 +488,7 @@ export default function ChatLanding({
               <b className="mx-0.5 text-[1.02rem] text-[#ff8fab] [text-shadow:0_0_12px_rgba(255,143,171,0.5)]">
                 <RollingCount value={visitors} />
               </b>
-              명이 월화를 찾았어요
+              명이 월하연을 찾았어요
               <span aria-hidden className="absolute -bottom-[5px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b border-r border-[#e46b8a]/40 bg-[#1d181b]" />
             </p>
           </div>

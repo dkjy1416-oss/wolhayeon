@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 11/28: 리포트 뒤 '월화에게 묻기' — 무료 1번, 추가 3번 4,900원 (대표 결정)
+ * 11/28: 리포트 뒤 '서아에게 묻기' — 무료 1번, 추가 3번 4,900원 (대표 결정)
  * 11/28 추가: '그 사람 말투로 연습' 가상 채팅 (대표 결정) — 질문권 1번 = 6턴, 화면에 '가상'임을 항상 표시
  */
 import { useState } from "react";
@@ -94,12 +94,12 @@ export default function ChatAsk(props: {
         <p className="fx-kicker text-[#e46b8a]">Ask Wolhwa</p>
         <h2 className="font-display mt-2 text-[1.35rem] font-bold leading-snug text-ivory">리포트를 읽고 더 궁금한 게 있나요?</h2>
         <p className="mt-1.5 text-[0.84rem] leading-[1.7] text-ivory-dim">
-          {used === 0 ? "처음 1번은 무료예요." : `남은 횟수 ${left}번`} · 월화에게 묻기 1번 = 질문 1개, 말투 연습 1번 = 메시지 {PERSONA_TURNS}개
+          {used === 0 ? "처음 1번은 무료예요." : `남은 횟수 ${left}번`} · 서아에게 묻기 1번 = 질문 1개, 말투 연습 1번 = 메시지 {PERSONA_TURNS}개
         </p>
         {props.justPaid && <p className="mt-3 rounded-xl bg-[#e46b8a]/15 px-4 py-2.5 text-[0.84rem] text-ivory">결제가 끝났어요. {ASK_PACK_COUNT}번이 추가됐어요.</p>}
 
         <div className="mt-4 flex gap-1 rounded-full bg-black/30 p-1">
-          {tab("ask", "월화에게 묻기")}
+          {tab("ask", "서아에게 묻기")}
           {tab("persona", `${p} 말투로 연습`)}
         </div>
 
@@ -177,7 +177,7 @@ export default function ChatAsk(props: {
               {busy
                 ? mode === "persona"
                   ? `${p}이(가) 입력 중…`
-                  : "월화가 답을 쓰는 중…"
+                  : "서아가 답을 쓰는 중…"
                 : mode === "persona"
                   ? openTurns > 0
                     ? "보내기"
@@ -213,7 +213,7 @@ export default function ChatAsk(props: {
                   clientKey={props.clientKey}
                   orderNumber={props.payOrderId}
                   amount={ASK_PACK_PRICE_KRW}
-                  orderName={`월하연 월화에게 묻기 ${ASK_PACK_COUNT}회`}
+                  orderName={`월하연 서아에게 묻기 ${ASK_PACK_COUNT}회`}
                   successPath="/chat/ask/success"
                   failPath={`/chat/result/${props.orderNumber}?t=${encodeURIComponent(props.token)}&askfail=1#ask`}
                   hideStickyBar

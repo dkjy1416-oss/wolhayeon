@@ -25,11 +25,11 @@ export default function RevealBubble({ quote, meaning, who }: { quote: string; m
       >
         {open ? (
           <>
-            <span className="mb-1 block text-[0.72rem] text-[#e46b8a]">월화가 읽은 가능성</span>
+            <span className="mb-1 block text-[0.72rem] text-[#e46b8a]">서아가 읽은 가능성</span>
             {meaning}
           </>
         ) : (
-          "눌러서 월화의 해석 보기 ›"
+          "눌러서 서아의 해석 보기 ›"
         )}
       </button>
     </div>

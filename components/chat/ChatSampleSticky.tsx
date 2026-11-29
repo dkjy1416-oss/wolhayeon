@@ -35,7 +35,7 @@ export default function ChatSampleSticky({ href, label, customers = 0 }: { href:
             <b className="mx-0.5 text-[1.02rem] text-[#ff8fab] [text-shadow:0_0_12px_rgba(255,143,171,0.5)]">
               <RollingCount value={customers} />
             </b>
-            명이 월화를 찾았어요
+            명이 월하연을 찾았어요
             <span aria-hidden className="absolute -bottom-[5px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b border-r border-[#e46b8a]/40 bg-[#1d181b]" />
           </p>
         </div>

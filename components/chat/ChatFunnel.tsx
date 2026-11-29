@@ -407,7 +407,7 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
                 <li key={t}>🔒 {t}</li>
               ))}
             </ul>
-            <p className="mt-3 text-[0.78rem] leading-[1.7] text-ivory-dim">월화가 대화 전체를 읽고, 위 숫자가 왜 그렇게 나왔는지 실제 대화를 근거로 풀어 드려요.</p>
+            <p className="mt-3 text-[0.78rem] leading-[1.7] text-ivory-dim">서아가 대화 전체를 읽고, 위 숫자가 왜 그렇게 나왔는지 실제 대화를 근거로 풀어 드려요.</p>
           </div>
           {/* 11/3 — 숫자는 어디서나 나와요. 돈을 낼 이유 = '그래서 뭘 보내야 하는지' (결과 예시 일부를 먼저 보여줌) */}
           <div className={`${card} mt-4`}>
