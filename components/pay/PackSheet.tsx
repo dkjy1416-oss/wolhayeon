@@ -130,11 +130,12 @@ export default function PackSheet({
             <p className="text-center text-[0.74rem] text-[#9a8f93]">{note}</p>
           </div>
 
-          {children && <div className="px-5 pt-3">{children}</div>}
+          {/* 결제수단·결제 버튼(TossCheckout)은 밝은 테마(.paper)로 — 이 경우 아래 고정 버튼은 숨김 */}
+          {children && <div className="paper px-5 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] pt-3">{children}</div>}
         </div>
 
         {/* 결제 버튼 */}
-        <div className="border-t border-[#f1eaec] bg-white px-5 pb-[calc(env(safe-area-inset-bottom,0px)+0.9rem)] pt-3">
+        {onPay && <div className="border-t border-[#f1eaec] bg-white px-5 pb-[calc(env(safe-area-inset-bottom,0px)+0.9rem)] pt-3">
           <button
             type="button"
             onClick={onPay}
@@ -143,7 +144,7 @@ export default function PackSheet({
           >
             {busy ? "준비하고 있어요…" : off > 0 ? `${off}% 할인받고 결제하기` : `${cur ? won(cur.price) : ""} 결제하기`}
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );

@@ -8,14 +8,20 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import PaySheet, { type SheetProduct } from "@/components/pay/PaySheet";
+import PackSheet, { type PackOption } from "@/components/pay/PackSheet";
 import TossCheckout from "@/components/pay/TossCheckout";
 import { loadTossPayments } from "@tosspayments/tosspayments-sdk";
 import { preconnect } from "react-dom";
 import InAppBrowserNotice from "@/components/pay/InAppBrowserNotice";
 import { logPayEvent } from "@/lib/pay-events";
-import { RITUAL_REGULAR_PRICE_KRW, BUNDLE_REGULAR_PRICE_KRW } from "@/lib/ritual-types";
-import { CHAT_PRICE_KRW, CHAT_BUNDLE_PRICE_KRW } from "@/lib/chat/types";
+import { loadWant } from "@/lib/purchase-intent";
+import { RITUAL_REGULAR_PRICE_KRW, BUNDLE_REGULAR_PRICE_KRW, BOOK_PRICE_KRW } from "@/lib/ritual-types";
+import { CHAT_PRICE_KRW, CHAT_BUNDLE_PRICE_KRW, CHAT_ALL_PRICE_KRW } from "@/lib/chat/types";
+
+/* 11/29 대표 결정: 결제 팝업 3단 (재회 분석 / 추천 묶음 / 전부 받기 49,900원).
+   'combo'(재회+카톡)·'all'(전부)은 카톡 패키지 주문(WC-)으로 결제받고, 승인되면 이 재회 주문을 함께 결제 완료로 (all 은 재회+책 패키지로). */
+type SheetProduct = "message" | "bundle" | "combo" | "all";
+const isWc = (k: SheetProduct) => k === "combo" || k === "all";
 
 type Ready = {
   ok: true;
@@ -53,30 +59,36 @@ export default function PreviewPaySheet({
   /** 11/23 지시문 P1: '리추얼' 대신 받는 것을 제목으로 (재회 분석 단독일 때만) */
   sheetTitle?: string;
 }) {
+  /* 11/29: 3단 팝업에서는 제목·핵심 결과 줄을 쓰지 않음 (부르는 쪽 호환용으로 받기만 함) */
+  void highlights;
+  void sheetTitle;
   const clientKey = (process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY ?? "").trim();
   const [data, setData] = useState<Ready | null>(null);
   /* 11/23: 재회 분석 + 카톡 분석 묶음(29,900원) — 결제는 카톡 패키지 주문(WC-)으로 받는다 */
   const [want, setWant] = useState<SheetProduct>(() => {
     try {
-      return typeof window !== "undefined" && new URL(window.location.href).searchParams.get("pay") === "combo" ? "combo" : product;
+      const q = typeof window !== "undefined" ? new URL(window.location.href).searchParams.get("pay") : null;
+      if (q === "combo" || q === "all") return q;
+      /* 책 소개 페이지에서 '전부 받기'를 고르고 온 손님 */
+      return loadWant() === "all" ? "all" : product;
     } catch {
       return product;
     }
   });
-  const [combo, setCombo] = useState<{ orderNumber: string; amount: number; regular: number; orderName: string } | null>(null);
-  const loadCombo = useCallback(async () => {
+  const [combo, setCombo] = useState<{ kind: SheetProduct; orderNumber: string; amount: number; regular: number; orderName: string } | null>(null);
+  const loadCombo = useCallback(async (kind: SheetProduct) => {
     setBusy(true);
     setErr(null);
     try {
       const r = await fetch("/api/chat/combo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order: orderNumber }),
+        body: JSON.stringify({ order: orderNumber, kind: kind === "all" ? "all" : "combo" }),
       });
       const j = await r.json().catch(() => null);
       if (!j?.ok) throw new Error(j?.message ?? "");
-      setCombo({ orderNumber: j.orderNumber, amount: j.amount, regular: j.regular, orderName: j.orderName });
-      logPayEvent(orderNumber, "pay_sheet_ready", "combo");
+      setCombo({ kind, orderNumber: j.orderNumber, amount: j.amount, regular: j.regular, orderName: j.orderName });
+      logPayEvent(orderNumber, "pay_sheet_ready", kind);
     } catch (e) {
       setErr((e instanceof Error && e.message) || "묶음 결제 정보를 불러오지 못했어요. 다시 시도해 주세요.");
       logPayEvent(orderNumber, "pay_sheet_ready", "error");
@@ -90,7 +102,7 @@ export default function PreviewPaySheet({
   const viewed = useRef(false);
 
   useEffect(() => {
-    setWant((w) => (w === "combo" ? w : product));
+    setWant((w) => (isWc(w) ? w : product));
   }, [product, open]);
 
   /* 11/21: 결제 시트가 늦게 뜬다 → 미리보기를 보는 동안 결제 정보와 토스 결제 모듈을 미리 준비해 둔다.
@@ -149,14 +161,14 @@ export default function PreviewPaySheet({
 
   useEffect(() => {
     if (!open) return;
-    if (want === "combo") {
+    if (isWc(want)) {
       if (!data) void load("message");
-      if (!combo) void loadCombo();
-    } else if (!data || data.product !== want) void load(want);
+      if (!combo || combo.kind !== want) void loadCombo(want);
+    } else if (!data || data.product !== want) void load(want as "message" | "bundle");
     else {
       /* 미리 받아 둔 정보로 바로 그리고, 오래됐으면 조용히 새로 받기 */
       logPayEvent(orderNumber, "pay_sheet_ready", want);
-      if (Date.now() - fetchedAt.current > 120_000) void load(want, true);
+      if (Date.now() - fetchedAt.current > 120_000) void load(want as "message" | "bundle", true);
     }
     /* 결제 화면 도달 기록(관리자 퍼널 '결제 화면') — 열 때 한 번 */
     if (!viewed.current) {
@@ -200,11 +212,32 @@ export default function PreviewPaySheet({
   const ready = data && data.product !== "book" ? data : null;
   /* 취소 복귀 팝업은 처음 그린 결제 영역에서 한 번만 (상품을 바꿔 다시 그릴 때 또 뜨지 않게) */
   const firstKey = useRef<string | null>(null);
-  const isCombo = want === "combo";
-  const tossKey = isCombo ? (combo ? `combo-${combo.orderNumber}` : "") : ready ? `${ready.product}-${ready.amount}` : "";
+  const isCombo = isWc(want);
+  const comboOk = combo && combo.kind === want ? combo : null;
+  const tossKey = isCombo ? (comboOk ? `${want}-${comboOk.orderNumber}` : "") : ready ? `${ready.product}-${ready.amount}` : "";
   if (tossKey && firstKey.current === null) firstKey.current = tossKey;
-  const cur: SheetProduct = isCombo ? "combo" : ((ready?.product ?? want) as SheetProduct);
   const messagePrice = ready?.messagePrice ?? 0;
+  /* 두 번째 선택지: 책 패키지로 들어온 손님은 재회+책, 그 밖엔 손님마다 무작위 (재회+카톡 / 재회+책) */
+  const second = useRef<"combo" | "bundle">(product === "bundle" ? "bundle" : Math.random() < 0.5 ? "combo" : "bundle");
+  const sec: "combo" | "bundle" = second.current === "bundle" && ready && !ready.bookSales ? "combo" : second.current;
+  const options: PackOption[] = ready
+    ? [
+        { key: "message", name: "월화의 재회 분석", desc: "내 사연으로 쓴 편지 · 연락 기준 · 24시간·7일·21일 가이드", price: messagePrice, regular: RITUAL_REGULAR_PRICE_KRW },
+        sec === "combo"
+          ? { key: "combo", name: "재회 분석 + 카톡 분석", desc: "카톡 대화로 보는 그 사람 마음 · 다음에 보낼 메시지 3개까지 (대화는 결제 후 올려요)", price: CHAT_BUNDLE_PRICE_KRW, regular: RITUAL_REGULAR_PRICE_KRW + CHAT_PRICE_KRW, badge: "추천" }
+          : { key: "bundle", name: "재회 분석 + 심층 리포트", desc: "내 사연으로 만든 120쪽 심층 리포트까지", price: ready.bundlePrice, regular: BUNDLE_REGULAR_PRICE_KRW, badge: "추천" },
+        { key: "all", name: "전부 받기 패키지", desc: "재회 분석 + 카톡 분석 + 120쪽 심층 리포트 (카톡 대화는 결제 후 올려요)", price: CHAT_ALL_PRICE_KRW, regular: RITUAL_REGULAR_PRICE_KRW + CHAT_PRICE_KRW + BOOK_PRICE_KRW },
+      ]
+    : [];
+  /* 처음 열 때는 추천(두 번째)을 골라 둠 (주소로 상품을 정해 들어온 경우 제외) */
+  const picked = useRef(false);
+  useEffect(() => {
+    if (!open || picked.current || !ready) return;
+    picked.current = true;
+    const q = new URL(window.location.href).searchParams.get("pay");
+    if (!q && want === "message" && loadWant() !== "all") setWant(sec);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, ready]);
 
   /* 미리보기 화면의 fade-in(transform) 안에서는 fixed 가 화면이 아니라 페이지 맨 아래에 붙는다
      → 시트는 body 바로 아래에 그린다 */
@@ -213,69 +246,21 @@ export default function PreviewPaySheet({
   if (!mounted) return null;
 
   return createPortal(
-    <div className="paper">
-    <PaySheet
-      orderNumber={orderNumber}
-      title={isCombo ? "재회 분석 + 카톡 대화 분석" : want === "message" && sheetTitle ? sheetTitle : ready?.title ?? (want === "bundle" ? "월화 패키지" : "월화의 관계 리추얼")}
-      current={cur}
-      amount={isCombo ? combo?.amount ?? 0 : ready?.amount ?? 0}
-      regular={isCombo ? (combo ? messagePrice + CHAT_PRICE_KRW : 0) : ready?.regular ?? 0}
-      offerEndsAt={ready?.offerEndsAt ?? null}
-      options={
-        /* 11/20 지시문 v3: 기본 흐름에서 39,900원 패키지 제외 — 패키지로 들어온 손님에게만 선택지 */
-        ready && ready.bookSales && product === "bundle"
-          ? [
-              {
-                key: "message",
-                name: "월화의 관계 리추얼",
-                desc: "사연 읽기 · 월화의 편지 · 나만의 리추얼 · 21일 가이드",
-                price: ready.messagePrice,
-                regular: RITUAL_REGULAR_PRICE_KRW,
-              },
-              {
-                key: "bundle",
-                name: "월화의 관계 리추얼 + PDF 책",
-                desc: "리추얼 전부 + 내 사연으로 만든 PDF 책 약 120쪽",
-                price: ready.bundlePrice,
-                regular: BUNDLE_REGULAR_PRICE_KRW,
-                badge: "추천",
-              },
-            ]
-          : ready && ready.product !== "book"
-            ? [
-                {
-                  key: "message",
-                  name: "재회 분석",
-                  desc: "내 사연으로 쓴 대응 · 24시간·7일·21일 계획",
-                  price: messagePrice,
-                  regular: RITUAL_REGULAR_PRICE_KRW,
-                },
-                {
-                  key: "combo",
-                  name: "재회 분석 + 카톡 대화 분석",
-                  desc: "카톡 대화 파일로 보는 대화 흐름·다음 메시지까지 (대화는 결제 후 올려요)",
-                  price: CHAT_BUNDLE_PRICE_KRW,
-                  regular: messagePrice + CHAT_PRICE_KRW,
-                  badge: "추천",
-                },
-              ]
-            : []
-      }
+    <PackSheet
       open={open}
-      onOpenChange={(v) => {
-        if (!v) onClose();
-      }}
-      showBar={false}
-      onSelect={select}
+      onClose={onClose}
+      service="ritual"
+      options={options}
+      selected={want === "bundle" && sec === "combo" ? "combo" : want}
+      onSelect={(k) => select(k as SheetProduct)}
       busy={busy}
-      highlights={want === "bundle" && cur === "bundle" ? [] : isCombo ? [...highlights.slice(0, 2), "카톡 대화 흐름 분석 + 다음에 보낼 메시지 3개"] : highlights}
     >
       {err && (
         <div className="mb-3 rounded-xl bg-thread/10 px-4 py-3 text-center text-[0.84rem] text-thread">
           <p>{err}</p>
           <button
             type="button"
-            onClick={() => void (want === "combo" ? loadCombo() : load(want))}
+            onClick={() => void (isWc(want) ? loadCombo(want) : load(want as "message" | "bundle"))}
             disabled={busy}
             className="mt-2 min-h-11 rounded-full border border-thread/50 px-5 text-[0.84rem] font-semibold disabled:opacity-60"
           >
@@ -303,17 +288,17 @@ export default function PreviewPaySheet({
           )}
           <InAppBrowserNotice orderNumber={orderNumber} />
           {isCombo ? (
-            combo ? (
+            comboOk ? (
               <TossCheckout
                 key={tossKey}
                 clientKey={clientKey}
-                orderNumber={combo.orderNumber}
-                amount={combo.amount}
-                orderName={combo.orderName}
+                orderNumber={comboOk.orderNumber}
+                amount={comboOk.amount}
+                orderName={comboOk.orderName}
                 successPath="/chat/payment/success"
                 failPath="/chat/payment/fail"
                 offerEndsAt={ready.offerEndsAt}
-                regular={messagePrice + CHAT_PRICE_KRW}
+                regular={comboOk.regular}
                 startCancelled={startCancelled && tossKey === firstKey.current}
                 hideStickyBar
               />
@@ -335,8 +320,7 @@ export default function PreviewPaySheet({
           )}
         </>
       )}
-    </PaySheet>
-    </div>,
+    </PackSheet>,
     document.body
   );
 }
