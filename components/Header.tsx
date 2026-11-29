@@ -7,10 +7,13 @@ import Link from "next/link";
 export default function Header({
   ctaHref = "/apply",
   ctaLabel = "리추얼 시작하기",
+  hideCta = false,
 }: {
   /** 오른쪽 버튼 이동 위치 (기본: 사연 쓰기 시작) */
   ctaHref?: string;
   ctaLabel?: string;
+  /** 11/30: 오른쪽 버튼 숨김 (카톡 분석 화면) */
+  hideCta?: boolean;
 } = {}) {
   const [scrolled, setScrolled] = useState(false);
 
@@ -31,12 +34,14 @@ export default function Header({
     >
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5">
         <BrandLogo />
+        {!hideCta && (
         <Link
           href={ctaHref}
           className="rounded-full border border-gold-dim/40 px-4 py-2 text-sm text-ivory transition-colors hover:border-gold/70 hover:text-gold"
         >
           {ctaLabel}
         </Link>
+        )}
       </div>
     </header>
   );
