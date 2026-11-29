@@ -1,5 +1,5 @@
 /**
- * POST /api/chat/ask — 11/28 리포트 뒤 '월화에게 묻기'
+ * POST /api/chat/ask — 11/28 리포트 뒤 '서아에게 묻기'
  * body: { order, t (결과 토큰), q }
  */
 import { NextResponse } from "next/server";
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   }
   if (askLeft(o) <= 0) return NextResponse.json({ ok: false, left: 0, message: "남은 질문이 없어요." }, { status: 402 });
   const a = await askWolhwa(o, q);
-  if (!a) return NextResponse.json({ ok: false, message: "월화가 답을 쓰지 못했어요. 잠시 후 다시 물어봐 주세요. (횟수는 줄지 않았어요)" }, { status: 503 });
+  if (!a) return NextResponse.json({ ok: false, message: "서아가 답을 쓰지 못했어요. 잠시 후 다시 물어봐 주세요. (횟수는 줄지 않았어요)" }, { status: 503 });
   const saved = await saveAsk(order, { q, a, at: new Date().toISOString() });
   if (!saved) return NextResponse.json({ ok: false, left: 0, message: "남은 질문이 없어요." }, { status: 402 });
   return NextResponse.json({ ok: true, a, left: askLeft(saved) });
