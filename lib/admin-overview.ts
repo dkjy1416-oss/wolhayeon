@@ -240,7 +240,8 @@ export async function getOverview(days: number): Promise<Overview> {
     sale("재회 분석", ritualPaidRows.filter((r) => r.product !== "bundle").map(amt)),
     sale("재회 분석 + 책", ritualPaidRows.filter((r) => r.product === "bundle").map(amt)),
     sale("재회 분석 + 카톡 (재회 결제창)", comboPaid.map((c) => ({ amount: c.amount ?? 0 }))),
-    sale("카톡 분석", chatPaid.filter((c) => c.product !== "chat_bundle").map((c) => ({ amount: c.amount ?? 0 }))),
+    sale("카톡 분석", chatPaid.filter((c) => c.product === "chat").map((c) => ({ amount: c.amount ?? 0 }))),
+    sale("전부 받기 패키지", chatPaid.filter((c) => c.product === "chat_all").map((c) => ({ amount: c.amount ?? 0 }))),
     sale("카톡 + 재회 (카톡 결제창)", chatPaid.filter((c) => c.product === "chat_bundle").map((c) => ({ amount: c.amount ?? 0 }))),
     sale("심층 리포트 (책)", bookPaidRows.map(amt)),
     /* 11/28: 카톡 리포트 뒤 '월화에게 묻기' 추가 결제 (3번 4,900원) */
