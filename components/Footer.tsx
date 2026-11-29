@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BUSINESS } from "@/components/legal/LegalPage";
 
 const LINKS = [
+  { label: "카카오 로그인", href: "/me" },
   { label: "이용안내", href: "/guide" },
   { label: "개인정보처리방침", href: "/privacy" },
   { label: "환불정책", href: "/refund" },
