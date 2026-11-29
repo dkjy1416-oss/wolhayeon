@@ -1,5 +1,5 @@
 /**
- * 11/28: 카톡 분석 리포트 뒤 '월화에게 묻기' (서버 전용)
+ * 11/28: 카톡 분석 리포트 뒤 '서아에게 묻기' (서버 전용)
  * - 무료 1번 + 결제(4,900원)마다 3번 추가
  * - 대화 원문은 분석 직후 지웠으므로, 완성된 리포트 내용만 근거로 답한다
  * - 가벼운 모델(Haiku)로 짧게 — 질문 1번에 약 10~20원
@@ -16,7 +16,7 @@ export function askLeft(o: ChatOrder): number {
   return Math.max(0, ASK_FREE + (o.ask_credits ?? 0) - (o.asks ?? []).filter((x) => !x.hidden).length);
 }
 
-const SYSTEM = `당신은 '월하연'의 상담 캐릭터 월화입니다. 손님은 카톡 대화 분석 리포트를 이미 받았고, 그 리포트를 읽은 뒤 궁금한 것을 묻습니다.
+const SYSTEM = `당신은 '월하연'의 상담 캐릭터 서아입니다. 손님은 카톡 대화 분석 리포트를 이미 받았고, 그 리포트를 읽은 뒤 궁금한 것을 묻습니다.
 
 규칙
 - 반드시 [리포트] 내용과 손님이 알려 준 상황만 근거로 답합니다. 리포트에 없는 대화 내용을 지어내지 않습니다.
@@ -72,9 +72,9 @@ const PERSONA_SYSTEM = (partner: string) => `지금부터 당신은 '${partner}'
 - 리포트에 근거한 말투와 반응만 씁니다. 리포트에 없는 사실(새 약속, 새 사건, 다른 사람)을 지어내지 않습니다.
 - 리포트에서 확인되지 않은 고백·재회 약속·확답은 하지 않습니다. 애매하면 ${partner}의 평소 패턴대로 애매하게 답합니다.
 - 손님을 비하하거나 상처 주는 말, 성적인 말, 위협은 쓰지 않습니다.
-- 손님 메시지가 리포트의 조언(연락 기준·피할 말)과 달라도 평가하거나 말리지 않습니다. 조언은 '월화에게 묻기'가 하고, 여기서는 ${partner}라면 어떻게 답할지만 보여 줍니다. 그리움·미안함·다시 만나고 싶다는 말도 평범한 연습 메시지입니다.
-- 연습을 멈추는 건 손님이 자해·죽음을 말하거나 지금 위험해 보일 때뿐입니다. 그때만 "(월화) 잠깐 쉬어 가요."로 시작해 마음을 살피는 한두 문장을 씁니다.
-- 월화 목소리·설명·해설·따옴표 없이 ${partner}의 답장 문장만 씁니다.`;
+- 손님 메시지가 리포트의 조언(연락 기준·피할 말)과 달라도 평가하거나 말리지 않습니다. 조언은 '서아에게 묻기'가 하고, 여기서는 ${partner}라면 어떻게 답할지만 보여 줍니다. 그리움·미안함·다시 만나고 싶다는 말도 평범한 연습 메시지입니다.
+- 연습을 멈추는 건 손님이 자해·죽음을 말하거나 지금 위험해 보일 때뿐입니다. 그때만 "(서아) 잠깐 쉬어 가요."로 시작해 마음을 살피는 한두 문장을 씁니다.
+- 서아 목소리·설명·해설·따옴표 없이 ${partner}의 답장 문장만 씁니다.`;
 
 /** 그 사람 말투 가상 채팅: 한 세션(질문권 1번) = 최대 PERSONA_TURNS 턴 */
 export async function askPersona(o: ChatOrder, msg: string, turns: { me: string; them: string }[]): Promise<string | null> {
@@ -100,12 +100,12 @@ export async function askPersona(o: ChatOrder, msg: string, turns: { me: string;
   };
   try {
     let text = await call(messages);
-    /* 11/29 테스트: 그리움 같은 평범한 메시지에도 월화가 끼어들어 연습이 끊김 → 위험 신호가 없으면 한 번 더, 그 사람 답장만 */
-    if (text.startsWith("(월화)") && !CRISIS_RE.test(msg)) {
+    /* 11/29 테스트: 그리움 같은 평범한 메시지에도 서아가 끼어들어 연습이 끊김 → 위험 신호가 없으면 한 번 더, 그 사람 답장만 */
+    if (text.startsWith("(서아)") && !CRISIS_RE.test(msg)) {
       const last = messages[messages.length - 1];
       const retry = [...messages.slice(0, -1), { role: "user" as const, content: `${last.content}\n\n(연습 계속 — 조언 없이 ${partner}의 카톡 답장만)` }];
       const again = await call(retry);
-      if (again && !again.startsWith("(월화)")) text = again;
+      if (again && !again.startsWith("(서아)")) text = again;
     }
     return text || null;
   } catch {
@@ -183,7 +183,7 @@ export async function confirmAskPayment(p: {
       await sendOpsAlert("payment_error", {
         orderNumber,
         code: "chat_ask_save_failed",
-        detail: `월화에게 묻기 추가 결제(${orderId})는 승인됐지만 저장에 실패했어요. 질문 ${ASK_PACK_COUNT}번을 직접 추가하거나 환불해 주세요.`,
+        detail: `서아에게 묻기 추가 결제(${orderId})는 승인됐지만 저장에 실패했어요. 질문 ${ASK_PACK_COUNT}번을 직접 추가하거나 환불해 주세요.`,
       }).catch(() => null);
     }
   }
