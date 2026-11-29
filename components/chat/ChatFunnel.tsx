@@ -338,7 +338,7 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
               }}
               className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] px-3 pb-4 pt-3 text-center active:scale-[0.98] active:border-[#e46b8a]"
             >
-              <img src={img} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-1" />
+              <img src={img} alt="" className={`h-20 w-20 rounded-2xl ${img.includes("/seoa/") ? "object-cover" : "bg-white object-contain p-1"}`} />
               <span className="mt-3 text-[1rem] font-bold text-ivory">{t}</span>
               <span className="mt-1 text-[0.74rem] leading-snug text-ivory-dim">{sub}</span>
             </button>
@@ -446,7 +446,13 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
     <div className="mx-auto max-w-[560px] px-5 pb-28 pt-24">
       {mode === "file" && fileData && (
         <>
-          <StatsPreview s={fileData.stats} partnerLabel={partnerLabel.trim() || "그 사람"} />
+          {/* 11/29 청월당 구성: 숫자는 앞의 '숫자 이야기'에서 이미 봄 — 여기선 다시 보기만 */}
+          <p className="text-[0.8rem] text-ivory-dim">숫자는 여기까지 · 이제 해석</p>
+          <h2 className="font-display mt-1.5 text-[1.5rem] font-bold leading-snug text-ivory">여기서부터가 진짜예요</h2>
+          <p className="mt-2 text-[0.9rem] leading-[1.75] text-ivory-dim">숫자 뒤에 있는 이야기, 서아가 대화 전체를 읽고 풀어 드려요.</p>
+          <button type="button" onClick={() => { setStep("story"); window.scrollTo({ top: 0 }); }} className="mt-3 text-[0.84rem] text-[#e46b8a] underline underline-offset-4">
+            숫자 이야기 다시 보기
+          </button>
           <div className={`${card} mt-4`}>
             <p className="text-[0.8rem] font-semibold text-gold">해석 리포트에서 이어서 열리는 것</p>
             <ul className="mt-2 flex flex-col gap-1.5 text-[0.9rem] text-ivory">

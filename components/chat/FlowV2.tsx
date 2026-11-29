@@ -136,9 +136,11 @@ function storyOf(msgs: Msg[], me: string, partner: string) {
   let busiest = { day: keys[0] ?? "", n: 0 };
   for (const [k, n] of perDay) if (n > busiest.n) busiest = { day: k, n };
   const peak = hours.indexOf(Math.max(...hours));
-  /* 마지막 140일 격자 */
+  /* 마지막 날부터 거꾸로 (대화 기간만큼, 20칸 단위 · 최대 140일) */
   const endDay = Date.parse(dayKey(to));
-  const cells = Array.from({ length: 140 }, (_, i) => perDay.get(new Date(endDay - (139 - i) * DAY).toISOString().slice(0, 10)) ?? 0);
+  const spanDays = Math.round((endDay - Date.parse(dayKey(from))) / DAY) + 1;
+  const nCells = Math.min(140, Math.max(40, Math.ceil(spanDays / 20) * 20));
+  const cells = Array.from({ length: nCells }, (_, i) => perDay.get(new Date(endDay - (nCells - 1 - i) * DAY).toISOString().slice(0, 10)) ?? 0);
   const maxCell = Math.max(1, ...cells);
   laughs.sort((a, b) => a - b);
   return {
@@ -211,6 +213,7 @@ export function StoryStep({
     window.scrollTo({ top: 0 });
   }, [i]);
   const P = partnerLabel;
+  const tie = Math.abs(s.cnt.me - s.cnt.partner) <= s.total * 0.04;
   const more = s.cnt.me >= s.cnt.partner ? "내" : `${P}`;
   const pct = (n: number) => Math.round((n / Math.max(1, s.total)) * 100);
 
@@ -259,7 +262,7 @@ export function StoryStep({
     },
     {
       kicker: "주고받은 말",
-      title: `${more} 쪽이\n더 많이 말했어요`,
+      title: tie ? "둘이 거의\n똑같이 말했어요" : `${more} 쪽이\n더 많이 말했어요`,
       body: (
         <>
           {(
@@ -287,7 +290,7 @@ export function StoryStep({
     },
     {
       kicker: "대화의 리듬",
-      title: `이 방이 가장 활발한 건\n${s.peak < 12 ? "오전" : s.peak < 18 ? "오후" : "저녁"} ${s.peak % 12 || 12}시`,
+      title: `이 방이 가장 활발한 건\n${s.peak < 5 ? "새벽" : s.peak < 12 ? "오전" : s.peak < 18 ? "오후" : "밤"} ${s.peak % 12 || 12}시`,
       body: (
         <>
           <div className="flex h-36 items-end gap-[3px]">
@@ -323,7 +326,7 @@ export function StoryStep({
               />
             ))}
           </div>
-          <p className="mt-2 text-right text-[0.7rem] text-ivory-dim">최근 140일</p>
+          <p className="mt-2 text-right text-[0.7rem] text-ivory-dim">최근 {s.cells.length}일</p>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Box k="가장 많이 이야기한 날" v={`${s.busiest.n.toLocaleString()}개`} s={s.busiest.day ? fmtDate(Date.parse(s.busiest.day)) : ""} />
             <Box k="가장 길었던 침묵" v={s.silenceDays >= 1 ? `${s.silenceDays}일` : `${s.silenceHours}시간`} s={fmtDate(s.silenceAt)} />
