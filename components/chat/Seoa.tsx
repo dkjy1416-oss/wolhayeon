@@ -34,3 +34,26 @@ export function SeoaCard({ img, children, className = "", flip = false }: { img:
     </div>
   );
 }
+
+/** 11/29 2차: 사진 카드처럼 잘린 그림 대신 배경 없는 서아 + 말풍선 (아래는 부드럽게 사라짐, 살짝 떠 있음) */
+export function SeoaCut({ img, children, className = "", flip = false, width = "w-[42%]" }: { img: "cut_phone" | "cut_chin" | "cut_offer"; children: ReactNode; className?: string; flip?: boolean; width?: string }) {
+  return (
+    <div className={`relative flex items-center gap-2 ${flip ? "flex-row-reverse" : ""} ${className}`}>
+      <div className={`relative shrink-0 ${width} max-w-[200px]`}>
+        <div className="seoa-glow absolute inset-x-[10%] top-[18%] h-[60%] rounded-full bg-[#e46b8a]/25 blur-3xl" aria-hidden />
+        <img src={seoaImg(img)} alt="" loading="lazy" className="seoa-float seoa-fade-b relative block h-auto w-full" />
+      </div>
+      <p
+        className={`relative flex-1 rounded-2xl border border-[#e46b8a]/30 bg-[#2a1820] px-4 py-3 text-left text-[0.88rem] leading-[1.7] text-[#f3d6de] ${flip ? "rounded-br-md" : "rounded-bl-md"}`}
+      >
+        <b className="mb-0.5 block text-[0.76rem] text-[#ff8fab]">서아</b>
+        {children}
+      </p>
+    </div>
+  );
+}
+
+/** 귀여운 서아 (둥근 그림, 가장자리는 배경으로 스며듦) */
+export function SeoaChibi({ className = "" }: { className?: string }) {
+  return <img src={seoaImg("chibi")} alt="" loading="lazy" className={`seoa-round seoa-float block h-auto ${className}`} />;
+}

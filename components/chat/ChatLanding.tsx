@@ -18,7 +18,7 @@ import { maskName, type ReviewView } from "@/components/home4/ReviewCard";
 import { SAVED_REVIEWS } from "@/lib/home/reviews-saved";
 import type { SiteTotals } from "@/lib/site-totals";
 import type { PublicReview } from "@/lib/reviews";
-import { SeoaBubble, SeoaCard, seoaImg } from "@/components/chat/Seoa";
+import { SeoaBubble, SeoaCut, SeoaChibi, seoaImg } from "@/components/chat/Seoa";
 
 type Line = { me?: boolean; text: string; time?: string; note?: string };
 
@@ -198,7 +198,19 @@ export default function ChatLanding({
       {/* 11/29 2차 운영자 요청: 첫 화면 서아가 너무 작고 어색함 → 서아를 화면 가득, 제목은 그림 위에, 버튼은 바로 아래 */}
       <section className="relative overflow-hidden">
         <div className="relative mx-auto w-full max-w-[560px]">
-          <img src={seoaImg("hand_offer")} alt="카톡 대화를 읽어 주는 서아" fetchPriority="high" className="block aspect-[2/3] max-h-[86svh] w-full object-cover object-top" />
+          {/* 11/29 3차: 그림이 그대로 멈춰 있지 않게 — 천천히 다가가는 카메라 + 내리는 눈 */}
+          <div className="relative aspect-[2/3] max-h-[86svh] w-full overflow-hidden">
+            <img src={seoaImg("hand_offer")} alt="카톡 대화를 읽어 주는 서아" fetchPriority="high" className="seoa-kb absolute inset-0 h-full w-full object-cover object-top" />
+            <div className="pointer-events-none absolute inset-0" aria-hidden>
+              {[6, 14, 23, 31, 42, 50, 58, 66, 74, 81, 89, 95].map((x, i) => (
+                <span
+                  key={x}
+                  className="seoa-snow absolute top-0 rounded-full bg-white/80 blur-[0.5px]"
+                  style={{ left: `${x}%`, width: i % 3 ? 3 : 5, height: i % 3 ? 3 : 5, animationDuration: `${7 + (i % 5) * 1.6}s`, animationDelay: `${-(i * 1.3)}s` }}
+                />
+              ))}
+            </div>
+          </div>
           <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0e0b0d]/70 to-transparent" aria-hidden />
           <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-b from-transparent via-[#0e0b0d]/80 to-[#0e0b0d]" aria-hidden />
           <p className="fx-pop absolute right-4 top-[17%] max-w-[46%] rounded-2xl rounded-bl-md border border-[#e46b8a]/40 bg-[#1d1418]/90 px-3.5 py-2.5 text-left text-[0.84rem] leading-[1.55] text-[#f3d6de] shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur">
@@ -249,6 +261,9 @@ export default function ChatLanding({
       <section className="mx-auto mt-6 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e46b8a]">How Seoa reads</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"서아는 이렇게\n한 줄씩 같이 읽어요"} />
+        <SeoaCut img="cut_phone" flip className="mt-4">
+          대화를 보면서, 마음이 걸리는 줄마다 옆에서 한마디씩 짚어 드릴게요.
+        </SeoaCut>
         <InView className="reveal mx-auto mt-5 rounded-[1.6rem] border border-white/10 bg-[#1a1618]/85 p-4 text-left shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
           <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
             <span className="h-8 w-8 rounded-[0.7rem] bg-white/15" aria-hidden />
@@ -282,8 +297,13 @@ export default function ChatLanding({
 
       {/* 3단계 */}
       <section className="mx-auto mt-10 max-w-[560px] px-5">
-        <p className="fx-kicker text-[#e8b04a]">How it works</p>
-        <SplitWords as="h2" className="font-display mt-3 block text-[1.6rem] font-bold" text="딱 3단계면 끝" />
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="fx-kicker text-[#e8b04a]">How it works</p>
+            <SplitWords as="h2" className="font-display mt-3 block text-[1.6rem] font-bold" text="딱 3단계면 끝" />
+          </div>
+          <SeoaChibi className="-mb-2 w-[38%] max-w-[170px]" />
+        </div>
         <SeoaBubble className="mt-3">어려운 건 없어요. 파일만 올려 주시면 숫자는 바로, 해석은 제가 이어서 읽어 드려요.</SeoaBubble>
         <ol className="mt-4 flex flex-col gap-3">
           {[
@@ -291,13 +311,12 @@ export default function ChatLanding({
             ["파일 올리고 무료 숫자 분석", "주별 대화 온도, 먼저 연락한 횟수, 답장 시간 변화를 바로 보여 드려요. 이 단계는 무료예요."],
             ["해석 리포트 받기", "결제하면 1~2분 안에 서아가 대화 전체를 읽고 해석과 다음 메시지까지 정리해 드려요."],
           ].map(([t, d], i) => (
-            <InView as="li" key={t} className="reveal fx-glass flex items-center gap-3 rounded-2xl py-3 pl-4 pr-3" style={{ transitionDelay: `${i * 120}ms` }}>
+            <InView as="li" key={t} className="reveal fx-glass flex gap-3 rounded-2xl px-4 py-4" style={{ transitionDelay: `${i * 120}ms` }}>
               <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e46b8a] to-[#8a2442] text-[1rem] font-bold">{i + 1}</span>
               <span className="min-w-0">
                 <b className="block text-[0.98rem]">{t}</b>
                 <span className="mt-0.5 block text-[0.84rem] leading-[1.7] text-white/65">{d}</span>
               </span>
-              <img src={seoaImg(["envelope", "crystal_ball", "letter_read"][i])} alt="" loading="lazy" className="aspect-[3/4] w-[4.6rem] shrink-0 rounded-xl object-cover object-top" />
             </InView>
           ))}
         </ol>
@@ -330,9 +349,9 @@ export default function ChatLanding({
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e8b04a]">Privacy</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"카톡, 올려도 괜찮을까요?\n서아가 지키는 세 가지"} />
-        <SeoaCard img="finger_lip" className="mt-5">
+        <SeoaCut img="cut_chin" className="mt-4">
           이건 우리 둘만 아는 얘기예요. 그래서 대화는 꼭 필요한 만큼만 읽고, 끝나면 지워요.
-        </SeoaCard>
+        </SeoaCut>
         <div className="mt-5 flex flex-col gap-2.5">
           {[
             ["01", "무료 숫자는 내 휴대폰 안에서", "답장 시간·먼저 연락한 횟수 같은 무료 분석은 휴대폰 안에서 계산해요. 서버로 보내지 않아요."],
@@ -359,14 +378,9 @@ export default function ChatLanding({
       {CARDS.map((c) => (
         <section key={c.no} className="mx-auto mt-10 max-w-[560px] px-5">
           <InView className="reveal fx-glass rounded-[28px] px-5 py-6" threshold={0.12}>
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="font-display fx-rose text-[2.2rem] font-black leading-none">{c.no}</p>
-                <h3 className="font-display mt-2 whitespace-pre-line text-[1.35rem] font-bold leading-[1.35]">{c.q}</h3>
-                <p className="mt-2 text-[0.76rem] text-white/45">{c.tags.join(" ")}</p>
-              </div>
-              <img src={seoaImg(c.img)} alt="" loading="lazy" className="aspect-[3/4] w-[5.6rem] shrink-0 rounded-2xl border border-white/10 object-cover object-top" />
-            </div>
+            <p className="font-display fx-rose text-[2.2rem] font-black leading-none">{c.no}</p>
+            <h3 className="font-display mt-2 whitespace-pre-line text-[1.4rem] font-bold leading-[1.35]">{c.q}</h3>
+            <p className="mt-2 text-[0.76rem] text-white/45">{c.tags.join(" ")}</p>
             <div className="mt-4">
               <Bubbles lines={c.chat} />
             </div>
@@ -420,9 +434,9 @@ export default function ChatLanding({
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e46b8a]">Report</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"리포트에는\n이런 것들이 담겨요"} />
-        <SeoaCard img="book_read" flip className="mt-5">
+        <SeoaCut img="cut_offer" flip className="mt-4">
           열네 가지를 하나씩, 실제 대화 문장을 근거로 붙여서 정리해 드려요.
-        </SeoaCard>
+        </SeoaCut>
         <div className="fx-glass mt-5 rounded-[24px] px-5 py-5">
           <ol className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[0.84rem]">
             {["서아의 총평", "두 사람의 대화 온도", "대화의 균형", "대화가 달라진 지점", "그 사람 마음의 가능성", "말과 행동의 온도차", "그 사람의 신호", "앞으로의 흐름", "내가 잘하고 있는 것", "내 말 습관", "지금 보내면 안 되는 말", "다음에 보낼 메시지", "반응별 다음 행동", "실천 계획"].map((t, i) => (
@@ -443,9 +457,7 @@ export default function ChatLanding({
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e8b04a]">Why Wolhwa</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"AI 채팅에 몇 줄 붙여넣는 것과\n뭐가 달라요?"} />
-        <SeoaCard img="point_up" className="mt-5">
-          몇 줄이 아니라 대화 전체를, 느낌이 아니라 숫자부터 봐요.
-        </SeoaCard>
+        <SeoaBubble className="mt-4">몇 줄이 아니라 대화 전체를, 느낌이 아니라 숫자부터 봐요.</SeoaBubble>
         <div className="fx-glass mt-5 overflow-hidden rounded-[24px]">
           <div className="grid grid-cols-[1fr_1fr] border-b border-white/10 text-[0.78rem] font-semibold">
             <p className="px-4 py-3 text-white/50">몇 줄 붙여넣기</p>
@@ -494,17 +506,14 @@ export default function ChatLanding({
       </section>
 
       <section ref={endRef} className="mx-auto max-w-[560px] px-5 pb-28 pt-12">
-        <div className="relative mb-5 overflow-hidden rounded-[28px] border border-white/10">
-          <img src={seoaImg("cards_spread")} alt="" loading="lazy" className="block aspect-[4/5] w-full object-cover object-top" />
-          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-[#0e0b0d]" aria-hidden />
-          <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-center">
-            <p className="font-display text-[1.35rem] font-bold leading-[1.45] text-[#efe6d8] [text-shadow:0_2px_14px_rgba(0,0,0,0.85)]">
-              준비되면, 대화 파일 하나면 돼요.
-              <br />
-              나머지는 제가 같이 읽을게요.
-            </p>
-            <p className="mt-1.5 text-[0.78rem] text-[#ff8fab]">— 서아</p>
-          </div>
+        <div className="mb-6 flex flex-col items-center text-center">
+          <SeoaChibi className="w-[72%] max-w-[300px]" />
+          <p className="font-display mt-2 text-[1.35rem] font-bold leading-[1.45] text-[#efe6d8]">
+            준비되면, 대화 파일 하나면 돼요.
+            <br />
+            나머지는 제가 같이 읽을게요.
+          </p>
+          <p className="mt-1.5 text-[0.78rem] text-[#ff8fab]">— 서아</p>
         </div>
         <a href="/chat/sample" className="mb-4 flex min-h-12 w-full items-center justify-center rounded-full border border-white/25 text-[0.92rem] text-white/85">
           결과 리포트 예시 먼저 보기

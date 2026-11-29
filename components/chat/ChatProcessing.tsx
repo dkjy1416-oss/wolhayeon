@@ -63,8 +63,8 @@ export default function ChatProcessing({ orderNumber, token }: { orderNumber: st
         <>
           {/* 11/29: 리포트 만드는 동안 서아가 수정구를 들여다보는 그림 */}
           <div className="relative mt-6 w-[62%] max-w-[240px]">
-            <img src="/wolhwa/seoa/set/crystal_ball.webp" alt="" className="aspect-[3/4] w-full rounded-[24px] border border-white/10 object-cover object-top shadow-[0_16px_40px_rgba(0,0,0,0.5)]" />
-            <div className="absolute -bottom-4 left-1/2 h-9 w-9 -translate-x-1/2 animate-spin rounded-full border-2 border-[#e46b8a]/80 border-t-transparent bg-[#0e0b0d]" />
+            <img src="/wolhwa/seoa/set/chibi.webp" alt="" className="seoa-round seoa-float block h-auto w-full" />
+            <div className="absolute -bottom-2 left-1/2 h-9 w-9 -translate-x-1/2 animate-spin rounded-full border-2 border-[#e46b8a]/80 border-t-transparent bg-[#0e0b0d]" />
           </div>
           <h1 className="font-display mt-6 text-[1.35rem] font-semibold text-ivory">결제가 완료됐어요</h1>
           <p className="mt-3 text-[0.95rem] text-ivory">{LINES[i]}</p>
