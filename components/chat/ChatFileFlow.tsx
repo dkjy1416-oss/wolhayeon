@@ -6,9 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import TempChart from "@/components/chat/TempChart";
 import InView from "@/components/fx/InView";
-import SplitWords from "@/components/fx/SplitWords";
 import CountUp from "@/components/fx/CountUp";
 import { SeoaBubble } from "@/components/chat/Seoa";
+import { StepBar } from "@/components/chat/FlowV2";
 import { parseChatExport, participants, analyzeChat, type Msg, type ChatStats } from "@/lib/chat/kakao-parse";
 import { listZip, readZipText, zipSupported, type ZipEntry } from "@/lib/chat/zip-read";
 
@@ -18,6 +18,84 @@ const GUIDE: [string, string[]][] = [
   ["PC 카톡", ["대화방 오른쪽 위 ≡ 메뉴", "대화 내용 → 대화 내보내기", ".txt 파일로 저장"]],
   ["인스타그램 DM", ["설정 → 계정 센터 → 내 정보 및 권한", "내 정보 다운로드 → 정보 일부 → 메시지만 선택", "형식 JSON · 미디어 화질 낮음으로 요청", "메일로 온 .zip 파일을 그대로 올리기 (압축 안 풀어도 돼요)"]],
 ];
+
+/* 11/29 청월당 구성: '내보내는 방법 보기' 한 장씩 넘기는 안내 (기기별) */
+const STEPS: Record<string, [string, string][]> = {
+  "안드로이드 카톡": [
+    ["카톡에서 대화방 열기", "분석하고 싶은 그 사람과의 1:1 대화방에 들어가요."],
+    ["오른쪽 위 ≡ 메뉴", "화면 오른쪽 위의 줄 세 개(≡)를 눌러요."],
+    ["톱니바퀴 누르기", "열린 메뉴 맨 아래 오른쪽 톱니바퀴(채팅방 설정)를 눌러요."],
+    ["대화 내용 내보내기", "설정 아래쪽 '대화 내용 내보내기'를 눌러요."],
+    ["텍스트만 보내기", "'텍스트만 보내기'를 골라요. 사진·영상은 필요 없어요."],
+    ["내 파일에 저장", "'내 파일에 저장(또는 기기에 저장)'을 고르면 휴대폰에 .txt 파일이 생겨요."],
+    ["이 화면으로 돌아오기", "다시 이 화면으로 와서 [파일 업로드]를 눌러요."],
+    ["방금 저장한 파일 고르기", "Download(다운로드) 또는 KakaoTalk 폴더의 .txt 파일을 고르면 끝이에요."],
+  ],
+  "아이폰 카톡": [
+    ["카톡에서 대화방 열기", "분석하고 싶은 그 사람과의 1:1 대화방에 들어가요."],
+    ["오른쪽 위 ≡ 메뉴", "화면 오른쪽 위의 줄 세 개(≡)를 눌러요."],
+    ["톱니바퀴 누르기", "열린 메뉴 맨 아래 오른쪽 톱니바퀴(채팅방 설정)를 눌러요."],
+    ["대화 내보내기", "설정 아래쪽 '대화 내보내기'를 눌러요."],
+    ["텍스트 메시지만 보내기", "'텍스트 메시지만 보내기'를 골라요."],
+    ["파일에 저장", "공유 화면을 위로 올려 '파일에 저장'을 누르고, '나의 iPhone'에 저장해요."],
+    ["이 화면으로 돌아오기", "다시 이 화면으로 와서 [파일 업로드]를 눌러요."],
+    ["방금 저장한 파일 고르기", "'찾아보기 → 나의 iPhone'에서 방금 저장한 파일(.txt 또는 .zip)을 골라요."],
+  ],
+  "PC 카톡": [
+    ["PC 카톡에서 대화방 열기", "그 사람과의 1:1 대화방 창을 열어요."],
+    ["오른쪽 위 ≡ 메뉴", "대화방 창 오른쪽 위의 ≡ 메뉴를 눌러요."],
+    ["대화 내용 → 대화 내보내기", "'대화 내용' 안의 '대화 내보내기'를 눌러요."],
+    ["텍스트 파일로 저장", "바탕화면처럼 찾기 쉬운 곳에 .txt 파일로 저장해요."],
+    ["이 화면에서 업로드", "이 화면의 [파일 업로드]를 누르고 저장한 파일을 고르면 끝이에요."],
+  ],
+  "인스타그램 DM": [
+    ["설정 → 계정 센터", "인스타 프로필 ≡ → 설정 → 계정 센터로 들어가요."],
+    ["내 정보 다운로드", "'내 정보 및 권한 → 내 정보 다운로드'를 눌러요."],
+    ["정보 일부 → 메시지", "'정보 일부'에서 '메시지'만 골라요."],
+    ["형식 JSON", "형식은 JSON, 미디어 화질은 낮음으로 요청해요."],
+    ["메일로 온 .zip 올리기", "준비 메일이 오면 .zip을 받아 압축을 풀지 말고 그대로 올려요."],
+  ],
+};
+
+function HowModal({ device, onClose }: { device: string; onClose: () => void }) {
+  const list = STEPS[device] ?? STEPS["안드로이드 카톡"];
+  const [i, setI] = useState(0);
+  const [t, d] = list[i];
+  return (
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 sm:items-center" onClick={onClose}>
+      <div className="paper w-full max-w-[480px] rounded-t-3xl bg-[#fbf8f4] px-6 pb-7 pt-6 text-[#1a1215] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <p className="text-[0.82rem] font-semibold text-[#8a2442]">{device.replace(" 카톡", "")} 카톡 · {i + 1}/{list.length}</p>
+          <button type="button" onClick={onClose} aria-label="닫기" className="text-[1.3rem] text-[#6b5e62]">✕</button>
+        </div>
+        <div className="mx-auto mt-5 flex h-[270px] w-[150px] flex-col overflow-hidden rounded-[26px] border-[5px] border-[#1a1215] bg-[#b2c7d9]">
+          <div className="flex h-7 items-center justify-between bg-[#a5bccf] px-2.5 text-[0.6rem] text-[#3f4b56]">
+            <span>‹</span>
+            <span className="font-semibold">그 사람</span>
+            <span className={i === 1 ? "rounded bg-[#e46b8a] px-1 font-bold text-white" : ""}>≡</span>
+          </div>
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 px-3 text-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e46b8a] text-[1.15rem] font-black text-white">{i + 1}</span>
+            <span className="text-[0.74rem] font-bold leading-snug text-[#1a1215]">{t}</span>
+          </div>
+        </div>
+        <p className="mt-5 text-center text-[1.05rem] font-bold">{t}</p>
+        <p className="mt-1.5 min-h-[3.2em] text-center text-[0.88rem] leading-[1.65] text-[#6b5e62]">{d}</p>
+        <div className="mt-3 flex justify-center gap-1.5">
+          {list.map((_, k) => (
+            <span key={k} className={`h-1.5 rounded-full ${k === i ? "w-5 bg-[#8a2442]" : "w-1.5 bg-[#d9cfd2]"}`} />
+          ))}
+        </div>
+        <div className="mt-5 flex gap-2.5">
+          <button type="button" onClick={i ? () => setI(i - 1) : onClose} className="min-h-12 w-[32%] rounded-full border border-[#d9cfd2] text-[0.95rem]">{i ? "이전" : "닫기"}</button>
+          <button type="button" onClick={() => (i < list.length - 1 ? setI(i + 1) : onClose())} className="min-h-12 flex-1 rounded-full bg-[#1a1215] text-[0.95rem] font-bold text-white">
+            {i < list.length - 1 ? "다음" : "알겠어요"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* 11/29: 메일로 보내기 — 기기별 단계 */
 const MAIL_GUIDE: Record<string, string[]> = {
@@ -180,7 +258,8 @@ function fmtMin(m: number | null): string {
   return h < 24 ? `${h}시간 ${m % 60 ? `${m % 60}분` : ""}`.trim() : `${Math.round(h / 24)}일`;
 }
 
-export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileReady) => void; onQuiz: () => void }) {
+export default function ChatFileFlow({ onReady, onQuiz, onBack }: { onReady: (r: FileReady) => void; onQuiz: () => void; onBack?: () => void }) {
+  const [how, setHow] = useState(false);
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
   const [people, setPeople] = useState<{ name: string; count: number }[]>([]);
   const [err, setErr] = useState<string | null>(null);
@@ -194,11 +273,23 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [reading, setReading] = useState(false);
 
-  const applyMsgs = (m: Msg[]) => {
+  /* 11/29 청월당 구성: '나는 누구' 묻지 않음 — 카톡 파일 첫 줄 "OOO 님과 카카오톡 대화"의 OOO = 그 사람 */
+  const applyMsgs = (m: Msg[], hint?: string) => {
     const p = participants(m);
     if (m.length < 10 || p.length < 2) {
       setErr("대화를 읽지 못했어요. 카톡 '대화 내보내기' 파일이나 인스타그램 DM(.zip)인지 확인해 주세요.");
       return false;
+    }
+    const two = p.slice(0, 2);
+    const third = p[2]?.count ?? 0;
+    const hit = hint ? two.find((x) => x.name === hint.trim()) : undefined;
+    if (hit && third * 20 < two[1].count) {
+      const me = two.find((x) => x !== hit)!.name;
+      const stats = analyzeChat(m, me);
+      if (stats) {
+        onReady({ msgs: m, meName: me, partnerName: stats.partnerName, stats });
+        return true;
+      }
     }
     setRooms(null);
     setMsgs(m);
@@ -211,7 +302,8 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
     setReading(true);
     try {
       const texts = await Promise.all(r.parts.map((x) => x()));
-      applyMsgs(r.kind === "ig" ? mergeIg(texts) : parseChatExport(texts[0]));
+      const head = r.kind === "kakao" ? /^\uFEFF?\s*(.+?) 님과 카카오톡 대화/m.exec(texts[0].slice(0, 400))?.[1] : undefined;
+      applyMsgs(r.kind === "ig" ? mergeIg(texts) : parseChatExport(texts[0]), head);
     } catch {
       setErr("파일을 여는 중에 문제가 생겼어요. 압축을 풀어 대화 파일만 올려 주세요.");
     } finally {
@@ -284,18 +376,18 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
     onReady({ msgs, meName, partnerName: stats.partnerName, stats });
   };
 
-  const card = "fx-glass rounded-2xl px-5 py-5";
+  const dev = open ?? "안드로이드 카톡";
   return (
-    <div className="mx-auto max-w-[560px] px-5 pb-24 pt-24">
-      <p className="text-[0.74rem] tracking-[0.2em] text-gold">1단계 · 대화 파일 올리기</p>
-      <SplitWords key={msgs ? "a" : "b"} as="h2" className="font-display mt-2 block text-[1.6rem] font-bold text-ivory" text={msgs ? "어느 쪽이 나예요?" : "대화 파일을 올려 주세요"} />
-      <SeoaBubble className="mt-3">{msgs ? "이름이 두 개 보이면, 내 쪽을 눌러 주세요. 나머지는 '그 사람'으로 바꿔 읽을게요." : "파일만 주시면 숫자는 바로 보여 드릴게요. 내보내는 방법은 아래에 있어요."}</SeoaBubble>
+    <div className="mx-auto max-w-[560px] px-5 pb-24 pt-20">
+      {how && <HowModal device={dev} onClose={() => setHow(false)} />}
+      {onBack && (
+        <button type="button" onClick={msgs ? () => setMsgs(null) : onBack} aria-label="뒤로" className="mb-3 text-[1.4rem] text-ivory">‹</button>
+      )}
+      <StepBar k={2} n={4} />
+      <h2 className="font-display mt-6 text-[1.5rem] font-bold leading-snug text-ivory">{msgs ? "어느 쪽이 나예요?" : "카톡 파일을 올려 주세요"}</h2>
+      <p className="mt-1.5 text-[0.92rem] text-ivory-dim">{msgs ? "파일 이름으로 알아보지 못했어요. 내 이름을 한 번만 눌러 주세요." : "대화 내보내기로 저장한 파일 하나면 돼요."}</p>
       {!msgs ? (
         <>
-          <p className="mt-2 text-[0.9rem] leading-[1.8] text-ivory-dim">
-            숫자 분석은 <b className="text-ivory">이 휴대폰 안에서만</b> 계산해요.{" "}
-            {via === "file" ? "결제 전에는 대화가 서버로 가지 않아요." : "메일로 받은 파일은 이 화면으로 옮기는 동안만 잠깐 거쳐 가요."}
-          </p>
           {MAIL_READY && <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-black/30 p-1 text-[0.86rem]">
             {(
               [
@@ -308,14 +400,23 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
               </button>
             ))}
           </div>}
-          {via === "mail" && <MailInbox device={open ?? "안드로이드 카톡"} setDevice={setOpen} onFiles={(f) => onFiles(f)} />}
-          {via === "file" && (<>
-          <label className="mt-5 flex min-h-16 cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-[#e46b8a]/60 bg-ink-soft text-[1rem] font-semibold text-[#e46b8a]">
-            {reading ? "휴대폰 안에서 읽는 중…" : "파일 고르기 (.txt · .zip · 인스타 DM)"}
-            <input type="file" multiple accept=".txt,.csv,.json,.zip,text/plain,application/json,application/zip,application/x-zip-compressed" className="hidden" disabled={reading} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
-          </label>
-          <p className="mt-2 text-center text-[0.76rem] text-ivory-dim">카톡 .txt · 카톡/인스타 .zip 그대로 · 여러 파일 한 번에 가능</p>
-          </>)}
+          {via === "mail" && <MailInbox device={dev} setDevice={setOpen} onFiles={(f) => onFiles(f)} />}
+          {via === "file" && (
+            <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] px-5 pb-5 pt-5">
+              <p className="text-[0.98rem] font-bold text-ivory">카톡 파일 올리기</p>
+              <p className="mt-1 text-[0.8rem] leading-[1.6] text-ivory-dim">숫자 분석은 이 휴대폰 안에서만 해요. 결제 전에는 대화가 서버로 가지 않아요.</p>
+              <label className="mt-4 flex min-h-[132px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 bg-black/20 text-ivory-dim">
+                <span className="text-[1.8rem] leading-none">{reading ? "…" : "＋"}</span>
+                <span className="text-[0.9rem]">{reading ? "대화 읽는 중…" : "눌러서 올리기"}</span>
+                <span className="text-[0.72rem]">.txt · .zip · 인스타 DM</span>
+                <input type="file" multiple accept=".txt,.csv,.json,.zip,text/plain,application/json,application/zip,application/x-zip-compressed" className="hidden" disabled={reading} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+              </label>
+              <label className={`mt-3 flex min-h-14 w-full cursor-pointer items-center justify-center rounded-full bg-[#e46b8a] text-[1.02rem] font-bold text-white active:opacity-85 ${reading ? "opacity-60" : ""}`}>
+                {reading ? "대화 읽는 중…" : "파일 업로드"}
+                <input type="file" multiple accept=".txt,.csv,.json,.zip,text/plain,application/json,application/zip,application/x-zip-compressed" className="hidden" disabled={reading} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+              </label>
+            </div>
+          )}
           {err && <p className="mt-3 text-[0.86rem] text-thread">{err}</p>}
           {rooms && (
             <div className="mt-5">
@@ -334,31 +435,33 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
               </div>
             </div>
           )}
-          {/* 11/29 운영자 요청(청월당 비교): 휴대폰을 알아서 골라 그 기기 단계만 번호로 보여 줌 · 다른 기기는 탭으로 */}
-          {via === "file" && <div className={`${card} mt-6`}>
-            <p className="text-[0.82rem] font-semibold text-gold">대화 내보내는 방법 · {GUIDE.find(([k]) => k === open)?.[0] ?? GUIDE[0][0]}</p>
-            <ol className="mt-3 flex flex-col gap-2">
-              {(GUIDE.find(([k]) => k === open)?.[1] ?? GUIDE[0][1]).map((st, i) => (
-                <li key={st} className="flex items-start gap-2.5 text-[0.86rem] leading-[1.6] text-ivory">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e46b8a]/20 text-[0.72rem] font-bold text-[#ff8fab]">{i + 1}</span>
-                  {st}
-                </li>
-              ))}
-            </ol>
-            <p className="mt-4 text-center text-[0.76rem] text-ivory-dim">다른 기기를 쓰고 있나요?</p>
-            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-              {GUIDE.map(([k]) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setOpen(k)}
-                  className={`rounded-full px-3 py-1.5 text-[0.78rem] ${open === k ? "bg-ivory font-semibold text-ink" : "border border-white/15 text-ivory-dim"}`}
-                >
-                  {k.replace(" 카톡", "")}
-                </button>
-              ))}
+          {via === "file" && (
+            <div className="mt-5">
+              <button type="button" onClick={() => setHow(true)} className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-4 text-left">
+                <span>
+                  <span className="block text-[0.95rem] font-semibold text-ivory">내보내는 방법 보기</span>
+                  <span className="mt-0.5 block text-[0.78rem] text-ivory-dim">{dev.replace(" 카톡", "")} 카톡 · {(STEPS[dev] ?? []).length}단계</span>
+                </span>
+                <span className="text-[1.1rem] text-[#e46b8a]">▶</span>
+              </button>
+              <ol className="mt-4 flex flex-col gap-2 px-1">
+                {(GUIDE.find(([k]) => k === dev)?.[1] ?? GUIDE[0][1]).map((st, i) => (
+                  <li key={st} className="flex items-start gap-2.5 text-[0.86rem] leading-[1.6] text-ivory">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[0.72rem] font-bold text-ivory">{i + 1}</span>
+                    {st}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 text-center text-[0.78rem] text-ivory-dim">다른 기기를 이용 중이신가요?</p>
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                {GUIDE.map(([k]) => (
+                  <button key={k} type="button" onClick={() => setOpen(k)} className={`rounded-full px-3 py-1.5 text-[0.78rem] ${dev === k ? "bg-ivory font-semibold text-ink" : "border border-white/15 text-ivory-dim"}`}>
+                    {k.replace(" 카톡", "")}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>}
+          )}
           <button type="button" onClick={onQuiz} className="mt-6 block w-full text-center text-[0.84rem] text-ivory-dim underline underline-offset-4">
             파일 내보내기가 어렵다면 — 캡처로 분석하기
           </button>

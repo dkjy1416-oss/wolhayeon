@@ -4,7 +4,7 @@
  * 카톡 대화 분석 — 무료 선택형 질문 → 무료 대화 유형 → 상품 선택 → 주문 생성
  * 무료 단계는 API 비용 없음 (lib/chat/questions.freeChatType)
  */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PreviewExtras from "@/components/apply/PreviewExtras";
@@ -16,14 +16,14 @@ import ChatLanding from "@/components/chat/ChatLanding";
 import type { SiteTotals } from "@/lib/site-totals";
 import type { PublicReview } from "@/lib/reviews";
 import ChatFileFlow, { StatsPreview, type FileReady } from "@/components/chat/ChatFileFlow";
+import { StepBar, ArrivedStep, NoteStep, StoryStep } from "@/components/chat/FlowV2";
 import { transcript } from "@/lib/chat/kakao-parse";
 import SplitWords from "@/components/fx/SplitWords";
 import InView from "@/components/fx/InView";
 import ShareTypeButton from "@/components/chat/ShareTypeButton";
 import ChatProcessing from "@/components/chat/ChatProcessing";
-import { SeoaBubble } from "@/components/chat/Seoa";
 
-type Step = "intro" | "track" | "file" | "ctx" | "quiz" | "free" | "form";
+type Step = "intro" | "track" | "file" | "arrived" | "note" | "story" | "ctx" | "quiz" | "free" | "form";
 
 const FILE_LOCKED = [
   /* 11/28: 상대 마음을 단정하는 듯한 문구 → '대화로 본 가능성'으로 */
@@ -64,6 +64,8 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
   /* 11/28 두 갈래: on = 아직 이어지는 사이, ex = 이미 헤어진 사이 */
   const [track, setTrack] = useState<"on" | "ex" | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  /* 11/29 청월당 구성 4/4: (선택) 카톡에 없는 사정 */
+  const [note, setNote] = useState("");
   /* 11/29: 관계 카드에서 이미 고른 경우 상황 질문의 '어떤 사이'는 건너뜀 */
   const [relFixed, setRelFixed] = useState(false);
   /* 11/29: 결제 팝업 시안대로 처음엔 추천(두 번째)을 골라 둠 */
@@ -145,6 +147,7 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
         body: JSON.stringify({
           /* 11/28: 파일 분석도 상황 질문(건너뛰기 가능) 답을 함께 보냄 */
           answers,
+          note,
           source: mode === "file" ? "file" : "images",
           stats: fileData ? { ...fileData.stats, meName: "", partnerName: "" } : null,
           name, email, birthYear: Number(birthYear), guardianOk, marketingOk, product, partnerLabel, mySide: "right", utm: readUtm(),
@@ -193,6 +196,10 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
     }
   };
 
+  const goNote = useCallback(() => {
+    setStep("note");
+    window.scrollTo({ top: 0 });
+  }, []);
   const card = "fx-glass rounded-2xl px-5 py-5";
   const btn =
     "fx-sheen inline-flex min-h-14 w-full items-center justify-center rounded-full border border-gold/30 bg-gradient-to-b from-burgundy to-burgundy-deep px-5 text-[0.97rem] font-semibold text-ivory active:opacity-85 disabled:opacity-50";
@@ -248,8 +255,8 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
             setStep("free");
             sendSiteEvent("preview_view", { order: "" });
           } else {
-            setCi(0);
-            setStep("ctx");
+            /* 11/29 청월당 구성: 3/4 대화 도착 → 4/4 (선택) 사정 → 숫자 이야기 */
+            setStep("arrived");
           }
           window.scrollTo({ top: 0 });
         }}
@@ -257,24 +264,60 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
           setMode("quiz");
           setStep("quiz");
         }}
+        onBack={combo ? undefined : () => setStep("track")}
+      />
+    );
+
+  if (step === "arrived" && fileData)
+    return <ArrivedStep count={fileData.msgs.length} onBack={() => setStep("file")} onNext={goNote} />;
+
+  if (step === "note")
+    return (
+      <NoteStep
+        value={note}
+        onChange={setNote}
+        onBack={() => setStep("file")}
+        onNext={() => {
+          sendSiteEvent("chat_ctx", { step: note.trim() ? "note" : "note_skip" });
+          setStep("story");
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+
+  if (step === "story" && fileData)
+    return (
+      <StoryStep
+        msgs={fileData.msgs}
+        me={fileData.meName}
+        partner={fileData.partnerName}
+        partnerLabel={partnerLabel.trim() || "그 사람"}
+        onBack={() => setStep("note")}
+        onDone={() => {
+          setStep("free");
+          sendSiteEvent("preview_view", { order: "" });
+          window.scrollTo({ top: 0 });
+        }}
       />
     );
 
   if (step === "track")
     return (
-      <div className="mx-auto max-w-[560px] px-5 pb-24 pt-24">
-        <p className="text-[0.74rem] tracking-[0.2em] text-gold">시작하기 전에</p>
-        <SplitWords as="h2" className="font-display mt-2 block text-[1.6rem] font-bold leading-snug text-ivory" text="그 사람과 지금 어떤 사이예요?" />
-        <p className="mt-2 text-[0.88rem] leading-[1.8] text-ivory-dim">고른 상황에 맞춰 리포트가 보는 관점이 달라져요. 가격은 같아요.</p>
-        <SeoaBubble className="mt-4">어떤 사이인지에 따라 같은 &lsquo;응&rsquo;도 다르게 읽혀요. 지금 가장 가까운 걸 골라 주세요.</SeoaBubble>
-        {/* 11/29 운영자 요청(청월당 비교): 2칸 → 낙서 캐릭터 4칸 카드. 기본 이모지 대신 월하연 크레용 캐릭터 */}
+      <div className="mx-auto max-w-[560px] px-5 pb-24 pt-20">
+        <button type="button" onClick={() => setStep("intro")} aria-label="뒤로" className="mb-3 text-[1.4rem] text-ivory">‹</button>
+        <StepBar k={1} n={4} />
+        <h2 className="font-display mt-6 text-[1.5rem] font-bold leading-snug text-ivory">어떤 사이의 대화예요?</h2>
+        <p className="mt-1.5 text-[0.92rem] text-ivory-dim">하나만 골라 주세요. 사이에 맞춰 읽는 관점이 달라져요.</p>
+        {/* 11/29 운영자 지시(청월당 구성): 6칸 카드 · 한 번 누르면 바로 다음 */}
         <div className="mt-6 grid grid-cols-2 gap-3">
           {(
             [
+              ["on", "lover", "연인", "서운함이 쌓인 대화", "/wolhwa/doodle/doodle-c.webp"],
+              ["on", "some", "썸", "그 사람 신호의 가능성", "/wolhwa/doodle/doodle-b.webp"],
               ["ex", "ex", "헤어진 사이", "연락해도 될지, 보낼 문장", "/wolhwa/doodle/doodle-a.webp"],
-              ["on", "lover", "연애 중", "서운함이 쌓인 대화", "/wolhwa/doodle/doodle-c.webp"],
-              ["on", "some", "썸 · 알아가는 중", "그 사람 신호의 가능성", "/wolhwa/doodle/doodle-b.webp"],
-              ["on", "", "뜸해진 · 그 밖의 사이", "연락이 줄어든 흐름", "/wolhwa/doodle/doodle-d.webp"],
+              ["on", "crush", "짝사랑", "내가 더 기울어 있을 때", "/wolhwa/seoa/set/chibi.webp"],
+              ["on", "lost", "뜸해진 사이", "연락이 줄어든 흐름", "/wolhwa/doodle/doodle-d.webp"],
+              ["on", "", "다른 사이", "친구 · 가족 · 그 밖", "/wolhwa/seoa/set/cut_chin.webp"],
             ] as const
           ).map(([k, rel, t, sub, img]) => (
             <button
@@ -289,19 +332,19 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
                   return n;
                 });
                 setRelFixed(!!rel);
-                sendSiteEvent("chat_ctx", { step: `track_${rel || k}` });
+                sendSiteEvent("chat_ctx", { step: `track_${rel || "other"}` });
                 setStep("file");
                 window.scrollTo({ top: 0 });
               }}
-              className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] px-3 pb-4 pt-3 text-center active:scale-[0.98]"
+              className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] px-3 pb-4 pt-3 text-center active:scale-[0.98] active:border-[#e46b8a]"
             >
-              <img src={img} alt="" className="h-24 w-24 rounded-2xl bg-white object-contain p-1" />
+              <img src={img} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-1" />
               <span className="mt-3 text-[1rem] font-bold text-ivory">{t}</span>
               <span className="mt-1 text-[0.74rem] leading-snug text-ivory-dim">{sub}</span>
             </button>
           ))}
         </div>
-        <p className="mt-5 text-center text-[0.8rem] text-ivory-dim">
+        <p className="mt-6 text-center text-[0.8rem] text-ivory-dim">
           결과 예시 보기 ·{" "}
           <Link href="/chat/sample" className="text-[#e46b8a] underline underline-offset-4">이어지는 사이</Link>
           {" "}·{" "}
