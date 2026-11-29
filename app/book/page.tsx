@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CHAT_PRICE_KRW, CHAT_ALL_PRICE_KRW } from "@/lib/chat/types";
 import AutoFx from "@/components/fx/AutoFx";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -359,6 +360,22 @@ export default async function BookPage({
         <span className="mt-4 flex h-12 items-center justify-center rounded-full bg-gradient-to-b from-burgundy to-burgundy-deep text-[0.9rem] text-ivory">
           패키지로 받기
         </span>
+      </Link>
+      {/* 11/29 대표 결정: 전부 받기 패키지 (재회 분석 + 카톡 분석 + 120쪽 심층 리포트) — 결제는 미리보기 뒤 결제 팝업에서 */}
+      <Link href="/apply?want=all" className="block rounded-2xl border border-gold-dim/40 bg-ink-soft/70 px-6 py-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[0.98rem] text-ivory">전부 받기 패키지</p>
+            <p className="mt-0.5 text-[0.76rem] font-light text-ivory-dim">재회 분석 + 카톡 분석 + 120쪽 심층 리포트</p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p className="text-[0.72rem] text-ivory-dim/70 line-through">{(RITUAL_REGULAR_PRICE_KRW + CHAT_PRICE_KRW + BOOK_PRICE_KRW).toLocaleString()}원</p>
+            <p className="font-display text-[1.45rem] font-semibold text-gold">
+              {CHAT_ALL_PRICE_KRW.toLocaleString()}
+              <span className="ml-1 text-sm text-ivory-dim">원</span>
+            </p>
+          </div>
+        </div>
       </Link>
       <Link href={hrefFor("book")} className="block rounded-2xl border border-gold-dim/40 bg-ink-soft/70 px-6 py-5">
         <div className="flex items-center justify-between gap-3">
