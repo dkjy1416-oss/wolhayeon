@@ -6,6 +6,7 @@
  * 자동 대체한다. 무료 화면이 비는 일은 없다.
  * 전체 유료 결과 생성 구조는 변경하지 않는다.
  */
+import { ritualSignals, type RitualSignals } from "@/lib/ritual-signals";
 import "server-only";
 import {
   resolveOrderPrice,
@@ -68,6 +69,8 @@ export type PreviewOutcome =
       mainWish: string;
       /** 11/20: 위협·강압 등 고위험 안전 우려 — 안전 중심 문구로 전환 (사연 원문은 보내지 않음) */
       safety: boolean;
+      /** 11/30: 재회 가능성 지수·신호등·연락 검토 시점·궁합 (선택 항목으로만 계산) */
+      signals: RitualSignals;
     }
   | { status: "not_found" }
   | { status: "server_error" };
@@ -721,6 +724,7 @@ export async function getOrCreatePreview(
           paymentAmount: resolveOrderPrice(order.payment_amount, Date.now(), offerAnchor(order)),
           offerEndsAt: offerEndsFor(order),
           situation: previewSituation(order, pv.now_plan.stance),
+          signals: ritualSignals(order, (order.safety_concerns ?? []).some((v) => HIGH_RISK_SAFETY_VALUES.includes(v)), order.order_number),
           mainWish: order.main_wish ?? "",
           safety: (order.safety_concerns ?? []).some((v) => HIGH_RISK_SAFETY_VALUES.includes(v)),
           generated: true,
@@ -765,6 +769,7 @@ export async function getOrCreatePreview(
           paymentAmount: resolveOrderPrice(order.payment_amount, Date.now(), offerAnchor(order)),
           offerEndsAt: offerEndsFor(order),
       situation: previewSituation(order, preview.now_plan.stance),
+      signals: ritualSignals(order, (order.safety_concerns ?? []).some((v) => HIGH_RISK_SAFETY_VALUES.includes(v)), order.order_number),
       mainWish: order.main_wish ?? "",
       safety: (order.safety_concerns ?? []).some((v) => HIGH_RISK_SAFETY_VALUES.includes(v)),
       generated: ai !== null || !useAi,

@@ -15,6 +15,14 @@ export function isOperatorEmail(email: string | null | undefined): boolean {
   return OPERATOR_EMAILS.has(e) || e.endsWith("@example.com") || e.endsWith("@example.org") || e.includes("screen-test");
 }
 
+/** 11/30 운영자 요청: 매출 집계에서 뺄 테스트 주문 (주문번호로) */
+export const TEST_ORDER_NUMBERS = new Set(["WH-20261128-99CMB", "WC-20261129-TFFRY"]);
+
+/** 통계 제외 대상 — 운영자·테스트 이메일 또는 테스트 주문번호 */
+export function isTestRow(r: { email?: string | null; order_number?: string | null }): boolean {
+  return isOperatorEmail(r.email) || TEST_ORDER_NUMBERS.has(r.order_number ?? "");
+}
+
 /** ISO → KST 날짜 (YYYY-MM-DD) */
 export function kstDate(iso: string): string {
   return new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });

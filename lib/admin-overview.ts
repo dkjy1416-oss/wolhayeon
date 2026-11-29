@@ -8,7 +8,7 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { fetchAll } from "@/lib/supabase/fetch-all";
-import { isOperatorEmail, kstDaysAgoStartIso, kstTodayStartIso } from "@/lib/admin-util";
+import { isTestRow, kstDaysAgoStartIso, kstTodayStartIso } from "@/lib/admin-util";
 import { listChatOrders } from "@/lib/chat/store";
 
 export type Step = { label: string; n: number; hint?: string };
@@ -122,21 +122,21 @@ export async function getOverview(days: number): Promise<Overview> {
 
   const opOrders = new Set<string>();
   const created = createdRes.data.filter((r) => {
-    if (isOperatorEmail(r.email)) {
+    if (isTestRow(r)) {
       opOrders.add(r.order_number);
       return false;
     }
     return true;
   });
   const paidRo = paidRes.data.filter((r) => {
-    if (isOperatorEmail(r.email)) {
+    if (isTestRow(r)) {
       opOrders.add(r.order_number);
       return false;
     }
     return r.payment_status === "paid";
   });
-  const chats = chatAll.filter((c) => !isOperatorEmail(c.email));
-  for (const c of chatAll) if (isOperatorEmail(c.email)) opOrders.add(c.order_number);
+  const chats = chatAll.filter((c) => !isTestRow(c));
+  for (const c of chatAll) if (isTestRow(c)) opOrders.add(c.order_number);
 
   const ev = evRes.data.filter((e) => !e.order_number || !opOrders.has(e.order_number));
   const pe = peRes.data.filter((p) => !opOrders.has(p.order_number));

@@ -10,7 +10,7 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { fetchAll } from "@/lib/supabase/fetch-all";
-import { isOperatorEmail, kstDate, kstDaysAgoStartIso } from "@/lib/admin-util";
+import { isTestRow, kstDate, kstDaysAgoStartIso } from "@/lib/admin-util";
 import {
   APPLICANT_GENDER_OPTIONS,
   LIFE_STAGE_OPTIONS,
@@ -252,11 +252,11 @@ export async function getMarketingStats(days: number): Promise<MarketingStats> {
     supabase.from("ritual_orders").select("order_number, payment_amount, email, paid_at").gt("paid_at", since).limit(1000),
   ]);
   const paidRows = ((paidRes.data ?? []) as Array<{ order_number: string; payment_amount: number | null; email: string | null }>)
-    .filter((o) => !isOperatorEmail(o.email));
+    .filter((o) => !isTestRow(o));
 
   /* 운영자 테스트 주문 제외 + 책 쿠폰 메일로 자동 만든 주문(손님이 직접 낸 신청 아님 · 결제 전)은 신청 수에서 제외 */
   const orders = ((oRes.data ?? []) as OrderRow[]).filter(
-    (o) => !isOperatorEmail(o.email) && !(o.product === "book" && o.payment_amount === BOOK_COUPON_PRICE_KRW && !o.paid_at)
+    (o) => !isTestRow(o) && !(o.product === "book" && o.payment_amount === BOOK_COUPON_PRICE_KRW && !o.paid_at)
   );
   const realOrderSet = new Set(orders.map((o) => o.order_number));
   let eData = eRes.data as EventRow[] | null;

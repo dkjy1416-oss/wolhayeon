@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { fetchAll } from "@/lib/supabase/fetch-all";
-import { isOperatorEmail } from "@/lib/admin-util";
+import { isTestRow } from "@/lib/admin-util";
 
 /**
  * 11/17 운영자 요청: 홈에 "지금까지 이만큼 찾아왔다" 누적 숫자를 크게.
@@ -27,7 +27,7 @@ async function compute(): Promise<SiteTotals | null> {
     const sb = getSupabaseAdmin();
     const [orders, views, vis] = await Promise.all([
       fetchAll<{ email: string | null; preview_generated_at: string | null }>(
-        (a, b) => sb.from("ritual_orders").select("email, preview_generated_at").order("id").range(a, b),
+        (a, b) => sb.from("ritual_orders").select("email, order_number, preview_generated_at").order("id").range(a, b),
         200_000
       ),
       sb.from("site_events").select("id", { count: "exact", head: true }).eq("event", "view"),
@@ -37,7 +37,7 @@ async function compute(): Promise<SiteTotals | null> {
       ),
     ]);
     if (orders.error && orders.data.length === 0) return null;
-    const real = orders.data.filter((o) => !isOperatorEmail(o.email));
+    const real = orders.data.filter((o) => !isTestRow(o));
     return {
       stories: real.length,
       previews: real.filter((o) => o.preview_generated_at).length,
