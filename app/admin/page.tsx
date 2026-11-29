@@ -20,7 +20,7 @@ import { getOverview } from "@/lib/admin-overview";
 
 /** 11/23: 판매 상품 이름 (메인 화면에서 구분) */
 function productLabel(r: { kind?: string; product?: string | null; payment_method?: string | null }): string {
-  if (r.kind === "chat") return r.product === "chat_bundle" ? "카톡+재회 패키지" : "카톡 분석";
+  if (r.kind === "chat") return r.product === "chat_all" ? "전부 받기 패키지" : r.product === "chat_bundle" ? "카톡+재회 패키지" : "카톡 분석";
   if (r.payment_method === "chat_bundle") return "재회 분석 (카톡 패키지)";
   if (r.product === "bundle") return "재회 분석+책";
   if (r.product === "book") return "재회의 책";
