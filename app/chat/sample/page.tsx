@@ -24,7 +24,7 @@ const O = { partner_label: "그 사람", name: "", product: "chat" } as unknown 
 const START = "/chat?start=file&utm_source=site&utm_medium=sample&utm_content=chat_sample";
 
 const RECEIVE: Array<[string, string]> = [
-  ["월화의 총평", "지금 관계가 어떤 상태인지, 왜 이렇게 됐는지, 지금 가장 중요한 한 가지"],
+  ["서아의 총평", "지금 관계가 어떤 상태인지, 왜 이렇게 됐는지, 지금 가장 중요한 한 가지"],
   ["대화 온도 · 균형", "먼저 연락한 횟수, 답장 속도, 메시지 길이를 내 대화의 실제 숫자로"],
   ["대화가 달라진 날", "그날 실제로 오간 말과, 그 전후로 바뀐 숫자"],
   ["그 사람의 마음 — 가능성", "근거가 된 그 사람의 말과, 대화에서 보이는 가능성"],
