@@ -146,7 +146,7 @@ const EB = "m-0 mb-1 text-[13px] text-[#B5B5BA]";
 
 const BANNERS = [
   { href: "/", img: "/wolhwa/v5/p_ritual.webp", video: "/wolhwa/v5/loop_ritual.mp4", logo: "/wolhwa/v5/logo_ritual.webp", title: "월화의 재회 분석", line: "보낼까 말까, 내 사연으로 같이 읽어요", tag: "무료 미리보기" },
-  { href: "/chat", img: "/wolhwa/v5/p_kakao.webp", video: "/wolhwa/v5/loop_kakao.mp4", logo: "/wolhwa/v5/logo_kakao.webp", title: "카톡 대화 분석", line: "그 사람 카톡, 숫자로 먼저 읽어 봐요", tag: "숫자 분석 무료" },
+  { href: "/chat", img: "/wolhwa/seoa/card_kakao.webp", video: "", logo: "/wolhwa/v5/logo_kakao.webp", title: "카톡 대화 분석", line: "그 사람 카톡, 숫자로 먼저 읽어 봐요", tag: "숫자 분석 무료" },
   { href: "/book", img: "/wolhwa/v5/p_book.webp", video: "/wolhwa/v5/loop_book.mp4", logo: "/wolhwa/v5/logo_book.webp", title: "심층 재회 리포트", line: "120쪽 · 6만 자 이상, 내 사연으로 쓰는 심층 분석", tag: "NEW" },
 ];
 
@@ -186,8 +186,8 @@ const CAT: Record<string, { title: string; cards: CatCard[] }> = {
   talk: {
     title: "카톡 분석",
     cards: [
-      { img: "/wolhwa/v5/p_kakao.webp", logo: "/wolhwa/v5/logo_kakao.webp", t: "카톡 대화 분석", d: "그 사람 카톡, 숫자로 먼저 읽어 봐요", h: "/chat", tag: "숫자 분석 무료" },
-      { img: "/wolhwa/v5/p_capture.webp", t: "캡처로 분석하기", d: "파일 내보내기가 어렵다면 캡처로", h: "/chat?start=quiz" },
+      { img: "/wolhwa/seoa/card_kakao.webp", logo: "/wolhwa/v5/logo_kakao.webp", t: "카톡 대화 분석", d: "그 사람 카톡, 숫자로 먼저 읽어 봐요", h: "/chat", tag: "숫자 분석 무료" },
+      { img: "/wolhwa/seoa/card_capture.webp", t: "캡처로 분석하기", d: "파일 내보내기가 어렵다면 캡처로", h: "/chat?start=quiz" },
     ],
   },
   book: {
@@ -288,8 +288,8 @@ const GROUPS: Array<{ id: string; eb: string; title: string; items: Array<{ img:
     eb: "카톡 분석 분야",
     title: "그 사람 마음, 대화에 이미 남아 있어요",
     items: [
-      { img: "/wolhwa/v5/p_kakao.webp", logo: "/wolhwa/v5/logo_kakao.webp", who: "월화", t: "카톡 대화 분석", h: "/chat" },
-      { img: "/wolhwa/v5/p_capture.webp", who: "월화", t: "캡처로 분석하기", h: "/chat?start=quiz" },
+      { img: "/wolhwa/seoa/card_kakao.webp", logo: "/wolhwa/v5/logo_kakao.webp", who: "서아", t: "카톡 대화 분석", h: "/chat" },
+      { img: "/wolhwa/seoa/card_capture.webp", who: "서아", t: "캡처로 분석하기", h: "/chat?start=quiz" },
     ],
   },
   {
@@ -377,7 +377,8 @@ function HeroCarousel({ u }: { u: (h: string) => string }) {
             tabIndex={i < N || i >= 2 * N ? -1 : undefined}
             className={`relative flex aspect-[340/490] w-[87%] max-w-[340px] shrink-0 snap-center flex-col justify-end overflow-hidden rounded-2xl bg-[#18181B] p-5 transition-transform duration-300 ${cur === i ? "scale-y-100" : "scale-y-[0.9]"}`}
           >
-            {i >= N && i < 2 * N ? (
+            {/* 11/29: 카톡 분석은 새 캐릭터(서아) — 영상이 생기기 전까지 그림만 */}
+            {i >= N && i < 2 * N && b.video ? (
               <AutoVideo src={b.video} poster={b.img} label={`${b.title} 소개 영상`} className="absolute inset-0 h-full w-full object-cover object-top" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
