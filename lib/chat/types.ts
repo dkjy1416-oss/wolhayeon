@@ -10,7 +10,9 @@
 export const CHAT_PRICE_KRW = 24900;
 /** 11/23 대표 결정: 재회 분석 + 카톡 분석 묶음 29,900원 (카톡 화면·재회 결제 시트 모두 같은 가격) */
 export const CHAT_BUNDLE_PRICE_KRW = 29900;
-export type ChatProduct = "chat" | "chat_bundle";
+/** 11/29 대표 결정: 전부 받기 패키지 49,900원 = 카톡 분석 + 재회 분석 + 120쪽 심층 리포트(재회 '패키지' 주문으로 지급) */
+export const CHAT_ALL_PRICE_KRW = 49900;
+export type ChatProduct = "chat" | "chat_bundle" | "chat_all";
 export const CHAT_PRODUCTS: Record<ChatProduct, { name: string; orderName: string; price: number }> = {
   chat: { name: "카톡 대화 분석", orderName: "월하연 카톡 대화 분석", price: CHAT_PRICE_KRW },
   chat_bundle: {
@@ -18,7 +20,14 @@ export const CHAT_PRODUCTS: Record<ChatProduct, { name: string; orderName: strin
     orderName: "월하연 카톡 분석 + 재회 분석 패키지",
     price: CHAT_BUNDLE_PRICE_KRW,
   },
+  chat_all: {
+    name: "전부 받기 패키지 (카톡 분석 + 재회 분석 + 심층 리포트)",
+    orderName: "월하연 전부 받기 패키지",
+    price: CHAT_ALL_PRICE_KRW,
+  },
 };
+/** 재회 분석까지 함께 주는 카톡 상품 */
+export const chatGivesRitual = (p: ChatProduct) => p === "chat_bundle" || p === "chat_all";
 
 export const CHAT_ORDER_RE = /^WC-\d{8}-[A-Z0-9]{5}$/;
 

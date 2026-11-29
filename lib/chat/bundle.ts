@@ -8,7 +8,7 @@ import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { verifyChatToken } from "@/lib/chat/auth";
 import { getChatOrder, updateChatOrder } from "@/lib/chat/store";
-import { RITUAL_PRICE_KRW } from "@/lib/ritual-types";
+import { RITUAL_PRICE_KRW, BUNDLE_PRICE_KRW } from "@/lib/ritual-types";
 import { logPayEventServer } from "@/lib/pay-events-server";
 
 export const BUNDLE_COOKIE = "wh_cb";
@@ -21,15 +21,18 @@ export async function redeemChatBundle(ritualOrder: string, cookieVal: string | 
 }
 
 /** 재회 분석 결과 생성 화면 주소 (같은 패키지 결제로 이미 처리된 경우에도 같은 주소) */
-export function bundleSuccessPath(wc: string, ritualOrder: string): string {
-  return `/payment/success?paymentKey=${encodeURIComponent(`bundle-${wc}`)}&orderId=${ritualOrder}&amount=${RITUAL_PRICE_KRW}`;
+export function bundleSuccessPath(wc: string, ritualOrder: string, amount: number = RITUAL_PRICE_KRW): string {
+  return `/payment/success?paymentKey=${encodeURIComponent(`bundle-${wc}`)}&orderId=${ritualOrder}&amount=${amount}`;
 }
 
 /** 결제된 카톡 패키지(wc)로 재회 주문(ritualOrder)을 결제 완료 처리 */
 export async function redeemForRitual(wc: string, ritualOrder: string): Promise<string | null> {
   const co = await getChatOrder(wc);
-  if (!co || co.product !== "chat_bundle" || co.pay_status !== "paid") return null;
+  if (!co || (co.product !== "chat_bundle" && co.product !== "chat_all") || co.pay_status !== "paid") return null;
   if (co.bundle_redeemed_order && co.bundle_redeemed_order !== ritualOrder) return null;
+  /* 11/29: 전부 받기(chat_all)는 재회 주문을 '패키지'(재회 분석 + 120쪽 리포트)로 지급 */
+  const all = co.product === "chat_all";
+  const alloc = all ? BUNDLE_PRICE_KRW : RITUAL_PRICE_KRW;
 
   const sb = getSupabaseAdmin();
   const key = `bundle-${wc}`;
@@ -39,8 +42,8 @@ export async function redeemForRitual(wc: string, ritualOrder: string): Promise<
       payment_status: "paid",
       payment_key: key,
       payment_method: "chat_bundle",
-      payment_amount: RITUAL_PRICE_KRW,
-      product: "message",
+      payment_amount: alloc,
+      product: all ? "bundle" : "message",
       paid_at: new Date().toISOString(),
     })
     .eq("order_number", ritualOrder)
@@ -49,5 +52,5 @@ export async function redeemForRitual(wc: string, ritualOrder: string): Promise<
   if (upd.error || !upd.data?.length) return null;
   await updateChatOrder(wc, (cur) => ({ ...cur, bundle_redeemed_order: ritualOrder }));
   await logPayEventServer(ritualOrder, "pay_success", "chat_bundle");
-  return bundleSuccessPath(wc, ritualOrder);
+  return bundleSuccessPath(wc, ritualOrder, alloc);
 }
