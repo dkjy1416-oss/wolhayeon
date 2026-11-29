@@ -16,6 +16,9 @@ import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "wh_admin_session";
 const SESSION_HOURS = 12;
+/* 11/29 운영자 요청: '로그인 유지' 체크 시 30일 (계속 로그아웃되던 문제) */
+const REMEMBER_DAYS = 30;
+const hoursFor = (remember: boolean) => (remember ? REMEMBER_DAYS * 24 : SESSION_HOURS);
 const TOKEN_PREFIX = "wh-admin:";
 
 function getSecret(): string | null {
@@ -43,10 +46,10 @@ export function verifyAdminSecret(input: unknown): boolean {
 }
 
 /** 세션 토큰 생성 ("만료시각.서명") */
-export function createSessionToken(): string | null {
+export function createSessionToken(remember = false): string | null {
   const secret = getSecret();
   if (!secret) return null;
-  const exp = Date.now() + SESSION_HOURS * 60 * 60 * 1000;
+  const exp = Date.now() + hoursFor(remember) * 60 * 60 * 1000;
   return `${exp}.${sign(exp, secret)}`;
 }
 
@@ -63,14 +66,18 @@ export function verifySessionToken(token: unknown): boolean {
   return safeEqual(sig, sign(exp, secret));
 }
 
-/** 쿠키 옵션 (HttpOnly / SameSite=Strict / production Secure / 12시간) */
-export function sessionCookieOptions() {
+/**
+ * 쿠키 옵션 (HttpOnly / SameSite=Lax / production Secure / 12시간 또는 30일)
+ * 11/29: Strict → Lax. Strict는 메일·카톡·다른 사이트의 /admin 링크로 들어오면 쿠키를 안 보내서
+ * 로그인이 풀린 것처럼 보였음. Lax도 다른 사이트에서 오는 POST에는 쿠키를 안 보냄(CSRF 방어 유지).
+ */
+export function sessionCookieOptions(remember = false) {
   return {
     httpOnly: true,
-    sameSite: "strict" as const,
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: SESSION_HOURS * 60 * 60,
+    maxAge: hoursFor(remember) * 60 * 60,
   };
 }
 
