@@ -145,11 +145,17 @@ export default function ChatLanding({
   const endRef = useRef<HTMLElement>(null);
   const [heroVisible, setHeroVisible] = useState(true);
   const [nearEnd, setNearEnd] = useState(false);
+  /* 첫 화면(큰 버튼 위)에서는 하단 버튼에 금액을 보이지 않음 */
+  const [pastHero, setPastHero] = useState(false);
   useEffect(() => {
     const ios: IntersectionObserver[] = [];
     if (typeof IntersectionObserver === "undefined") return;
     if (heroCtaRef.current) {
-      const io = new IntersectionObserver((es) => setHeroVisible(es.some((e) => e.isIntersecting || e.boundingClientRect.top > 0)));
+      /* 11/29: 첫 화면에 월화 그림이 들어가 큰 버튼이 화면 아래로 밀림 → 큰 버튼이 화면에 보이지 않을 때는 항상 하단 버튼 */
+      const io = new IntersectionObserver((es) => {
+        setHeroVisible(es.some((e) => e.isIntersecting));
+        setPastHero(es.some((e) => !e.isIntersecting && e.boundingClientRect.top < 0));
+      });
       io.observe(heroCtaRef.current);
       ios.push(io);
     }
@@ -194,12 +200,12 @@ export default function ChatLanding({
       {/* 11/29 운영자 요청(청월당 시아 비교): 캐릭터가 없어 심심함 → 월화가 첫 화면에서 직접 맞이하고, 예시 말풍선마다 월화가 한 줄 읽어 줌.
           말투 원칙: 상대 마음은 '가능성'으로만, 단정·보장 없음. */}
       <section className="relative overflow-hidden">
-        <div className="relative mx-auto h-[min(58svh,520px)] w-full max-w-[560px]" aria-hidden>
+        <div className="relative mx-auto h-[min(40svh,360px)] w-full max-w-[560px]" aria-hidden>
           <img src="/wolhwa/v4/explain.webp" alt="" className="h-full w-full object-cover object-[50%_18%]" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0e0b0d]/30 via-transparent to-[#0e0b0d]" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#0e0b0d]" />
         </div>
-        <div className="relative mx-auto -mt-24 w-full max-w-[560px] px-5 pb-8 text-center">
+        <div className="relative mx-auto -mt-16 w-full max-w-[560px] px-5 pb-8 text-center">
           <p className="inline-block rounded-full border border-[#e8b04a]/40 bg-[#0e0b0d]/70 px-3.5 py-1 text-[0.78rem] text-[#e8c886] backdrop-blur">月下緣 월화의 카톡 대화 읽기</p>
           <p className="mt-4 text-[0.95rem] font-bold text-[#e46b8a]">혹시 오늘도,</p>
           <h1 className="font-display mt-2 text-[1.5rem] leading-[1.45] text-[#efe6d8]">
@@ -495,7 +501,7 @@ export default function ChatLanding({
         >
           내 카톡으로 무료 분석 시작
         </button>
-        <p className="mt-1 text-center text-[0.72rem] text-white/50">숫자 분석 무료 · 해석 리포트 {CHAT_PRICE_KRW.toLocaleString()}원 · 구독 없음</p>
+        <p className="mt-1 text-center text-[0.72rem] text-white/50">{pastHero ? `숫자 분석 무료 · 해석 리포트 ${CHAT_PRICE_KRW.toLocaleString()}원 · 구독 없음` : "숫자 분석은 무료 · 1분이면 끝"}</p>
       </div>
     </div>
   );
