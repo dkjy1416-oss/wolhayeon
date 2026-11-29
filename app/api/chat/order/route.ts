@@ -63,6 +63,8 @@ export async function POST(request: Request) {
     my_side: b.mySide === "left" ? "left" : "right",
     partner_label: clip(b.partnerLabel, 12) || "그 사람",
     answers,
+    /* 11/29: 4/4 단계 (선택) 카톡에 없는 사정 — 자유 글 500자 */
+    note: typeof b.note === "string" ? b.note.trim().slice(0, 500) : "",
     free_type: source === "file" ? "file" : freeChatType(answers).key,
     image_count: 0,
     pay_status: "pending",
