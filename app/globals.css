@@ -585,3 +585,26 @@ p.text-\[1\.08rem\],
 p.md\:text-\[1rem\] {
   font-size: 0.88rem !important;
 }
+
+/* 11/29 카톡 분석 서아: 첫 화면 천천히 움직이는 효과 · 떠 있는 그림 · 눈 */
+@keyframes seoa-kb {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.1) translate3d(-1.5%, -1.2%, 0); }
+  100% { transform: scale(1.02) translate3d(0, 0, 0); }
+}
+@keyframes seoa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes seoa-snow {
+  0% { transform: translate3d(0, -10vh, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(18px, 70vh, 0); opacity: 0; }
+}
+@keyframes seoa-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.7; } }
+.seoa-kb { animation: seoa-kb 18s ease-in-out infinite; transform-origin: 60% 30%; will-change: transform; }
+.seoa-float { animation: seoa-float 5s ease-in-out infinite; }
+.seoa-snow { animation: seoa-snow linear infinite; }
+.seoa-glow { animation: seoa-glow 4s ease-in-out infinite; }
+.seoa-fade-b { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
+.seoa-round { -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 58%, transparent 71%); mask-image: radial-gradient(circle at 50% 48%, #000 58%, transparent 71%); }
+@media (prefers-reduced-motion: reduce) {
+  .seoa-kb, .seoa-float, .seoa-snow, .seoa-glow { animation: none; }
+}
