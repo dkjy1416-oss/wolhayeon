@@ -3,7 +3,7 @@
 /**
  * 대화 내보내기 파일 → 휴대폰 안에서 숫자 분석(무료, 서버 전송 없음) → 미리보기
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TempChart from "@/components/chat/TempChart";
 import InView from "@/components/fx/InView";
 import SplitWords from "@/components/fx/SplitWords";
@@ -64,6 +64,11 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
   const [people, setPeople] = useState<{ name: string; count: number }[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>("안드로이드 카톡");
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/i.test(ua)) setOpen("아이폰 카톡");
+    else if (!/Android|Mobile/i.test(ua)) setOpen("PC 카톡");
+  }, []);
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [reading, setReading] = useState(false);
 
@@ -190,23 +195,30 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
               </div>
             </div>
           )}
-          <div className="mt-6 flex flex-col gap-2">
-            <p className="text-[0.82rem] font-semibold text-gold">대화 내보내는 방법</p>
-            {GUIDE.map(([k, steps]) => (
-              <div key={k} className={card}>
-                <button type="button" onClick={() => setOpen(open === k ? null : k)} className="flex w-full justify-between text-left text-[0.92rem] font-semibold text-ivory">
-                  {k}
-                  <span>{open === k ? "−" : "+"}</span>
+          {/* 11/29 운영자 요청(청월당 비교): 휴대폰을 알아서 골라 그 기기 단계만 번호로 보여 줌 · 다른 기기는 탭으로 */}
+          <div className={`${card} mt-6`}>
+            <p className="text-[0.82rem] font-semibold text-gold">대화 내보내는 방법 · {GUIDE.find(([k]) => k === open)?.[0] ?? GUIDE[0][0]}</p>
+            <ol className="mt-3 flex flex-col gap-2">
+              {(GUIDE.find(([k]) => k === open)?.[1] ?? GUIDE[0][1]).map((st, i) => (
+                <li key={st} className="flex items-start gap-2.5 text-[0.86rem] leading-[1.6] text-ivory">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e46b8a]/20 text-[0.72rem] font-bold text-[#ff8fab]">{i + 1}</span>
+                  {st}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-center text-[0.76rem] text-ivory-dim">다른 기기를 쓰고 있나요?</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+              {GUIDE.map(([k]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setOpen(k)}
+                  className={`rounded-full px-3 py-1.5 text-[0.78rem] ${open === k ? "bg-ivory font-semibold text-ink" : "border border-white/15 text-ivory-dim"}`}
+                >
+                  {k.replace(" 카톡", "")}
                 </button>
-                {open === k && (
-                  <ol className="mt-2 list-decimal pl-5 text-[0.84rem] leading-[1.8] text-ivory-dim">
-                    {steps.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
           <button type="button" onClick={onQuiz} className="mt-6 block w-full text-center text-[0.84rem] text-ivory-dim underline underline-offset-4">
             파일 내보내기가 어렵다면 — 캡처로 분석하기

@@ -38,6 +38,19 @@ function Bubbles({ lines, name = "그 사람" }: { lines: Line[]; name?: string 
   );
 }
 
+/** 11/29: 예시 말풍선 밑 월화의 한 줄 (캐릭터가 직접 읽어 주는 느낌) */
+function WolhwaNote({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-2">
+      <img src="/wolhwa/v4/avatar.webp" alt="월화" className="h-7 w-7 shrink-0 rounded-full border border-[#e46b8a]/50 object-cover" />
+      <p className="rounded-2xl rounded-tl-md border border-[#e46b8a]/30 bg-[#2a1820] px-3 py-2 text-[0.78rem] leading-[1.6] text-[#f3d6de]">
+        <b className="mr-1 text-[#ff8fab]">월화</b>
+        {children}
+      </p>
+    </div>
+  );
+}
+
 const EX_WEEKS = [
   { label: "9/1주", me: 62, partner: 71 },
   { label: "9/8주", me: 66, partner: 69 },
@@ -178,19 +191,27 @@ export default function ChatLanding({
       {/* 히어로 */}
       {/* 11/28 운영자 요청: 재회 분석 첫 화면처럼 '현실감' 있게 — 질문 3줄 → 진짜 카톡 같은 카드 → 누적 고객 → 큰 버튼.
           첫 화면에는 금액을 절대 보이지 않는다 (금액은 아래 구간·따라다니는 버튼에만). */}
-      <section className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden">
-        <div className="absolute inset-0" aria-hidden>
-          <LoopVideo src="/book/v3/w-phone.mp4" poster="/book/v3/w-phone.webp" className="h-full w-full scale-110 object-cover opacity-35 blur-[6px]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0e0b0d]/70 via-[#0e0b0d]/55 to-[#0e0b0d]" />
+      {/* 11/29 운영자 요청(청월당 시아 비교): 캐릭터가 없어 심심함 → 월화가 첫 화면에서 직접 맞이하고, 예시 말풍선마다 월화가 한 줄 읽어 줌.
+          말투 원칙: 상대 마음은 '가능성'으로만, 단정·보장 없음. */}
+      <section className="relative overflow-hidden">
+        <div className="relative mx-auto h-[min(58svh,520px)] w-full max-w-[560px]" aria-hidden>
+          <img src="/wolhwa/v4/explain.webp" alt="" className="h-full w-full object-cover object-[50%_18%]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0e0b0d]/30 via-transparent to-[#0e0b0d]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#0e0b0d]" />
         </div>
-        <div className="relative mx-auto w-full max-w-[560px] px-5 pb-8 pt-24 text-center">
-          <p className="text-[0.95rem] font-bold text-[#e46b8a]">혹시 오늘도,</p>
-          <h1 className="font-display mt-3 text-[1.5rem] leading-[1.45] text-[#efe6d8]">
+        <div className="relative mx-auto -mt-24 w-full max-w-[560px] px-5 pb-8 text-center">
+          <p className="inline-block rounded-full border border-[#e8b04a]/40 bg-[#0e0b0d]/70 px-3.5 py-1 text-[0.78rem] text-[#e8c886] backdrop-blur">月下緣 월화의 카톡 대화 읽기</p>
+          <p className="mt-4 text-[0.95rem] font-bold text-[#e46b8a]">혹시 오늘도,</p>
+          <h1 className="font-display mt-2 text-[1.5rem] leading-[1.45] text-[#efe6d8]">
             <SplitWords text={"'응' 한 글자에\n하루 종일\n마음이 쓰였나요?"} />
           </h1>
+          <p className="mx-auto mt-3 max-w-[20rem] text-[0.88rem] leading-[1.7] text-white/70">
+            대화 파일만 주세요. 숫자로 먼저 보여 드리고,
+            <br />그 숫자 뒤의 마음은 제가 같이 읽어 드릴게요.
+          </p>
 
-          {/* 진짜 카톡 같은 대화 카드 (예시 화면) */}
-          <InView className="reveal mx-auto mt-7 max-w-[340px] rounded-[1.6rem] border border-white/10 bg-[#1a1618]/85 p-4 text-left shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur">
+          {/* 진짜 카톡 같은 대화 카드 (예시 화면) + 월화의 한 줄 */}
+          <InView className="reveal mx-auto mt-6 max-w-[340px] rounded-[1.6rem] border border-white/10 bg-[#1a1618]/85 p-4 text-left shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur">
             <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
               <span className="h-8 w-8 rounded-[0.7rem] bg-white/15" aria-hidden />
               <span className="text-[0.9rem] text-white/80">그 사람</span>
@@ -204,6 +225,7 @@ export default function ChatLanding({
                 <span className="rounded-2xl rounded-tl-md bg-white/12 px-3.5 py-2 text-white/90">응</span>
                 <span className="text-[0.66rem] text-white/40">오후 11:48</span>
               </div>
+              <WolhwaNote>4시간 36분 만의 한 글자. 바빴던 날일 수도, 대화를 줄이는 중일 수도 있어요. 하루치로는 몰라요.</WolhwaNote>
               <div className="flex items-end justify-end gap-1.5">
                 <span className="flex flex-col items-end text-[0.66rem] leading-tight">
                   <b className="font-bold text-[#fee500]">1</b>
@@ -211,6 +233,7 @@ export default function ChatLanding({
                 </span>
                 <span className="rounded-2xl rounded-tr-md bg-[#fee500] px-3.5 py-2 text-[#191919]">바빴구나ㅎㅎ 내일은?</span>
               </div>
+              <WolhwaNote>답이 짧을수록 질문을 더 붙이게 되죠. 그래서 몇 달 치 흐름을 같이 봐야 해요.</WolhwaNote>
             </div>
             <p className="mt-3 flex justify-between text-[0.7rem] text-white/45">
               <span>답장까지 <b className="text-[#ff8fab]">4시간 36분</b></span>

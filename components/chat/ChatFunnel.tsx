@@ -62,6 +62,8 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
   /* 11/28 두 갈래: on = 아직 이어지는 사이, ex = 이미 헤어진 사이 */
   const [track, setTrack] = useState<"on" | "ex" | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  /* 11/29: 관계 카드에서 이미 고른 경우 상황 질문의 '어떤 사이'는 건너뜀 */
+  const [relFixed, setRelFixed] = useState(false);
   const [product, setProduct] = useState<ChatProduct>("chat");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -261,49 +263,52 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
         <p className="text-[0.74rem] tracking-[0.2em] text-gold">시작하기 전에</p>
         <SplitWords as="h2" className="font-display mt-2 block text-[1.6rem] font-bold leading-snug text-ivory" text="그 사람과 지금 어떤 사이예요?" />
         <p className="mt-2 text-[0.88rem] leading-[1.8] text-ivory-dim">고른 상황에 맞춰 리포트가 보는 관점이 달라져요. 가격은 같아요.</p>
-        <div className="mt-6 flex flex-col gap-3">
+        {/* 11/29 운영자 요청(청월당 비교): 2칸 → 낙서 캐릭터 4칸 카드. 기본 이모지 대신 월하연 크레용 캐릭터 */}
+        <div className="mt-6 grid grid-cols-2 gap-3">
           {(
             [
-              ["on", "아직 이어지는 사이", "썸 · 연애 중 · 짝사랑 · 연락이 뜸해진 사이", "대화 습관, 그 사람이 보내는 신호의 가능성, 부담 낮은 다음 걸음"],
-              ["ex", "이미 헤어진 사이", "헤어졌지만 대화가 남아 있는 사이", "왜 멀어졌는지 대화 근거, 지금 연락해도 되는 기준, 보낼 문장·보내지 말 문장"],
+              ["ex", "ex", "헤어진 사이", "연락해도 될지, 보낼 문장", "/wolhwa/doodle/doodle-a.webp"],
+              ["on", "lover", "연애 중", "서운함이 쌓인 대화", "/wolhwa/doodle/doodle-c.webp"],
+              ["on", "some", "썸 · 알아가는 중", "그 사람 신호의 가능성", "/wolhwa/doodle/doodle-b.webp"],
+              ["on", "", "뜸해진 · 그 밖의 사이", "연락이 줄어든 흐름", "/wolhwa/doodle/doodle-d.webp"],
             ] as const
-          ).map(([k, t, sub, get]) => (
-            <div key={k} className="fx-glass rounded-2xl px-5 py-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setTrack(k);
-                  setAnswers((a) => {
-                    const n = { ...a };
-                    if (k === "ex") n.rel = "ex";
-                    else if (n.rel === "ex") delete n.rel;
-                    return n;
-                  });
-                  sendSiteEvent("chat_ctx", { step: `track_${k}` });
-                  setStep("file");
-                  window.scrollTo({ top: 0 });
-                }}
-                className="block w-full text-left"
-              >
-                <span className="flex items-center justify-between">
-                  <span className="font-display text-[1.25rem] font-bold text-ivory">{t}</span>
-                  <span className="text-[#e46b8a]">›</span>
-                </span>
-                <span className="mt-1 block text-[0.8rem] text-ivory-dim">{sub}</span>
-                <span className="mt-3 block rounded-xl bg-black/25 px-3.5 py-2.5 text-[0.82rem] leading-[1.7] text-ivory">받는 것 · {get}</span>
-              </button>
-              <Link href={`/chat/sample${k === "ex" ? "?track=ex" : ""}`} className="mt-3 inline-block text-[0.8rem] text-[#e46b8a] underline underline-offset-4">
-                결과 예시 보기 ›
-              </Link>
-            </div>
+          ).map(([k, rel, t, sub, img]) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => {
+                setTrack(k);
+                setAnswers((a) => {
+                  const n = { ...a };
+                  if (rel) n.rel = rel;
+                  else delete n.rel;
+                  return n;
+                });
+                setRelFixed(!!rel);
+                sendSiteEvent("chat_ctx", { step: `track_${rel || k}` });
+                setStep("file");
+                window.scrollTo({ top: 0 });
+              }}
+              className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] px-3 pb-4 pt-3 text-center active:scale-[0.98]"
+            >
+              <img src={img} alt="" className="h-24 w-24 rounded-2xl bg-white object-contain p-1" />
+              <span className="mt-3 text-[1rem] font-bold text-ivory">{t}</span>
+              <span className="mt-1 text-[0.74rem] leading-snug text-ivory-dim">{sub}</span>
+            </button>
           ))}
         </div>
+        <p className="mt-5 text-center text-[0.8rem] text-ivory-dim">
+          결과 예시 보기 ·{" "}
+          <Link href="/chat/sample" className="text-[#e46b8a] underline underline-offset-4">이어지는 사이</Link>
+          {" "}·{" "}
+          <Link href="/chat/sample?track=ex" className="text-[#e46b8a] underline underline-offset-4">헤어진 사이</Link>
+        </p>
       </div>
     );
 
   if (step === "ctx") {
     /* 11/28 두 갈래: 헤어진 사이를 골랐으면 '어떤 사이' 질문은 건너뛰고, 이어지는 사이면 '헤어진 연인' 보기는 뺌 */
-    const ctxQs = FILE_CTX_QUESTIONS.filter((x) => !(x.id === "rel" && track === "ex")).map((x) =>
+    const ctxQs = FILE_CTX_QUESTIONS.filter((x) => !(x.id === "rel" && (track === "ex" || relFixed))).map((x) =>
       x.id === "rel" && track === "on" ? { ...x, options: x.options.filter((o) => o.v !== "ex") } : x
     );
     const q = ctxQs[Math.min(ci, ctxQs.length - 1)];
