@@ -159,7 +159,7 @@ export async function analyzeChatText(o: ChatOrder, text: string): Promise<ChatR
   const prompt = `[손님 정보]
 - 결과에서 부를 손님 이름: ${o.name || "손님"} (대화에서는 "나")
 - 상대 호칭: ${partner} (대화에서도 이 호칭으로 바꿔 두었음, 결과에도 이 호칭만 사용)
-${o.answers && Object.keys(o.answers).length ? `- 무료 질문 답변:\n${answerText(o)}${trackNote(o)}\n` : ""}
+${o.answers && Object.keys(o.answers).length ? `- 무료 질문 답변:\n${answerText(o)}${trackNote(o)}\n` : ""}${o.note ? `- 손님이 직접 적은 사정(카톡에 없는 내용, 참고만 하고 단정하지 말 것): ${o.note.replace(/\s+/g, " ").slice(0, 500)}\n` : ""}
 [이 대화에서 계산한 숫자 — 근거로 인용할 것]
 ${JSON.stringify(o.stats ?? {}, null, 0)}
 (starts=6시간 넘게 쉬었다 먼저 말 건 횟수, ends=대화를 마지막으로 남긴 쪽, replyMin=답장 시간 중앙값(분), partnerReplyEarly/Late=앞·뒤 절반 기간 상대 답장 중앙값, meetAsk=만나자는 말, vague='다음에·언젠가', feelingWords=감정 단어, nightStarts=밤 11시~새벽 3시 먼저 연락, weeks=주별 대화 온도(상대 지표), turnWeek=상대 온도가 가장 크게 떨어진 주)

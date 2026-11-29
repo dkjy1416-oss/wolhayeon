@@ -92,6 +92,7 @@ export interface ChatOrder {
   my_side: "right" | "left"; // 내 말풍선 위치 (카톡 기본: 내가 오른쪽)
   partner_label: string; // 결과에 쓸 호칭 (실명 대신)
   answers: ChatAnswers;
+  note?: string; // 11/29 (선택) 카톡에 없는 사정
   free_type: string;
   image_count: number;
   pay_status: ChatPayStatus;
