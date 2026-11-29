@@ -9,7 +9,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PreviewExtras from "@/components/apply/PreviewExtras";
 import { CHAT_QUESTIONS, CHAT_LOCKED_ITEMS, FILE_CTX_QUESTIONS, freeChatType } from "@/lib/chat/questions";
-import { CHAT_PRICE_KRW, CHAT_BUNDLE_PRICE_KRW, type ChatProduct } from "@/lib/chat/types";
+import { CHAT_PRICE_KRW, CHAT_BUNDLE_PRICE_KRW, CHAT_ALL_PRICE_KRW, type ChatProduct } from "@/lib/chat/types";
+import { RITUAL_REGULAR_PRICE_KRW, BOOK_PRICE_KRW } from "@/lib/ritual-types";
 import { sendSiteEvent } from "@/lib/site-track";
 import ChatLanding from "@/components/chat/ChatLanding";
 import type { SiteTotals } from "@/lib/site-totals";
@@ -65,7 +66,8 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
   const [answers, setAnswers] = useState<Record<string, string>>({});
   /* 11/29: 관계 카드에서 이미 고른 경우 상황 질문의 '어떤 사이'는 건너뜀 */
   const [relFixed, setRelFixed] = useState(false);
-  const [product, setProduct] = useState<ChatProduct>("chat");
+  /* 11/29: 결제 팝업 시안대로 처음엔 추천(두 번째)을 골라 둠 */
+  const [product, setProduct] = useState<ChatProduct>("chat_bundle");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [birthYear, setBirthYear] = useState("");
@@ -455,23 +457,43 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
       )}
 
       <div className="mt-8 flex flex-col gap-2.5">
+        {/* 11/29 대표 결정: 결제 팝업 시안과 같은 3단 구성 (취소선 = 따로 살 때 실제 금액 합계) */}
         {([
-          ["chat", "카톡 대화 분석", CHAT_PRICE_KRW, mode === "file" ? "대화 전체 해석 리포트 + 다음 메시지 예시 3개" : "캡처 최대 10장 · 결과 + 다음 메시지 예시 3개"],
-          ["chat_bundle", "카톡 분석 + 재회 분석 패키지", CHAT_BUNDLE_PRICE_KRW, "사연으로 보는 재회 분석(편지·리추얼·21일 가이드)까지"],
-        ] as const).map(([k, t, p, d]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setProduct(k)}
-            className={`rounded-2xl border px-4 py-4 text-left ${product === k ? "border-[#e46b8a] bg-[#e46b8a]/10" : "border-gold-dim bg-ink-soft"}`}
-          >
-            <span className="flex items-baseline justify-between gap-2">
-              <span className="text-[0.95rem] font-semibold text-ivory">{t}</span>
-              <span className="font-display text-[1.15rem] text-[#e46b8a]">{won(p)}</span>
-            </span>
-            <span className="mt-1 block text-[0.8rem] text-ivory-dim">{d}</span>
-          </button>
-        ))}
+          ["chat", "카톡 해석 리포트", CHAT_PRICE_KRW, 0, mode === "file" ? "그 사람 마음 해석 · 보내면 안 되는 문장 · 다음 메시지 3개" : "캡처 최대 10장 · 결과 + 다음 메시지 예시 3개", ""],
+          ["chat_bundle", "카톡 분석 + 재회 분석", CHAT_BUNDLE_PRICE_KRW, RITUAL_REGULAR_PRICE_KRW + CHAT_PRICE_KRW, "내 사연으로 쓴 재회 분석(편지·리추얼·21일 가이드)까지", "추천"],
+          ["chat_all", "전부 받기 패키지", CHAT_ALL_PRICE_KRW, RITUAL_REGULAR_PRICE_KRW + CHAT_PRICE_KRW + BOOK_PRICE_KRW, "카톡 분석 + 재회 분석 + 120쪽 심층 리포트", ""],
+        ] as const).map(([k, t, p, reg, d, badge]) => {
+          const on = product === k;
+          const off = reg > p ? Math.round((1 - p / reg) * 100) : 0;
+          return (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setProduct(k)}
+              aria-pressed={on}
+              className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-4 text-left ${on ? "border-[#e46b8a] bg-[#e46b8a]/10" : "border-gold-dim/60 bg-ink-soft"}`}
+            >
+              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#e46b8a]" : "border-white/30"}`}>
+                {on && <span className="h-3 w-3 rounded-full bg-[#e46b8a]" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {badge && <span className="rounded-full bg-[#e46b8a]/20 px-2 py-0.5 text-[0.7rem] font-bold text-[#ff8fab]">{badge}</span>}
+                  <span className="text-[0.95rem] font-semibold text-ivory">{t}</span>
+                </span>
+                <span className="mt-1 block text-[0.78rem] leading-snug text-ivory-dim">{d}</span>
+              </span>
+              <span className="shrink-0 text-right">
+                {off > 0 && (
+                  <span className="block whitespace-nowrap text-[0.74rem]">
+                    <b className="text-[#ff8fab]">{off}%</b> <s className="text-white/40">{won(reg)}</s>
+                  </span>
+                )}
+                <span className="font-display block whitespace-nowrap text-[1.15rem] text-[#e46b8a]">{won(p)}</span>
+              </span>
+            </button>
+          );
+        })}
         <p className="text-center text-[0.76rem] text-ivory-dim">1회 결제 · 정기결제 없음 · 결과 30일 열람</p>
       </div>
 
