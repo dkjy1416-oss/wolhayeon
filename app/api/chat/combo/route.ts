@@ -8,14 +8,16 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { CHAT_PRODUCTS, type ChatOrder } from "@/lib/chat/types";
 import { chatOrderNumber, saveChatOrder } from "@/lib/chat/store";
-import { RITUAL_PRICE_KRW } from "@/lib/ritual-types";
+import { RITUAL_PRICE_KRW, RITUAL_REGULAR_PRICE_KRW, BOOK_PRICE_KRW } from "@/lib/ritual-types";
 
 export const dynamic = "force-dynamic";
 
 const ORDER_RE = /^WH-\d{8}-[A-Z0-9]{5}$/;
 
 export async function POST(request: Request) {
-  const b = (await request.json().catch(() => null)) as { order?: unknown } | null;
+  const b = (await request.json().catch(() => null)) as { order?: unknown; kind?: unknown } | null;
+  /* 11/29: kind "all" = 전부 받기 49,900원 (재회 주문은 패키지로 지급) */
+  const kind = b?.kind === "all" ? "chat_all" : "chat_bundle";
   const order = typeof b?.order === "string" ? b.order : "";
   if (!ORDER_RE.test(order)) return NextResponse.json({ ok: false }, { status: 400 });
   const { data: row } = await getSupabaseAdmin()
@@ -25,11 +27,11 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (!row) return NextResponse.json({ ok: false }, { status: 404 });
   if (row.payment_status !== "pending") return NextResponse.json({ ok: false, message: "이미 결제가 끝난 주문이에요." }, { status: 409 });
-  const p = CHAT_PRODUCTS.chat_bundle;
+  const p = CHAT_PRODUCTS[kind];
   const co: ChatOrder = {
     order_number: chatOrderNumber(),
     created_at: new Date().toISOString(),
-    product: "chat_bundle",
+    product: kind,
     amount: p.price,
     name: String(row.applicant_name ?? "").slice(0, 20),
     email: String(row.email ?? "").toLowerCase(),
@@ -62,7 +64,7 @@ export async function POST(request: Request) {
     ok: true,
     orderNumber: co.order_number,
     amount: p.price,
-    regular: RITUAL_PRICE_KRW + CHAT_PRODUCTS.chat.price,
-    orderName: "월하연 재회 분석 + 카톡 대화 분석",
+    regular: kind === "chat_all" ? RITUAL_REGULAR_PRICE_KRW + CHAT_PRODUCTS.chat.price + BOOK_PRICE_KRW : RITUAL_PRICE_KRW + CHAT_PRODUCTS.chat.price,
+    orderName: kind === "chat_all" ? "월하연 전부 받기 패키지" : "월하연 재회 분석 + 카톡 대화 분석",
   });
 }
