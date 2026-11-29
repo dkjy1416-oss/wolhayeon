@@ -23,6 +23,8 @@ const EVENTS = new Set([
   /* 11/28 상황 질문 · 월화에게 묻기 */
   "chat_ctx",
   "chat_ask",
+  /* 11/30 재회 미리보기 판단 카드 (유리창 닦기 등) */
+  "preview_signal",
 ]);
 const ORDER_RE = /^WH-\d{8}-[A-Z0-9]{5}$/;
 const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|headless|lighthouse/i;
