@@ -22,7 +22,8 @@ export type PackService = "ritual" | "chat" | "book";
 
 const BANNER: Record<PackService, { src: string; kicker: string; title: string }> = {
   ritual: { src: "https://d2ol7oe51mr4n9.cloudfront.net/user_3DbVBBUg293N8F55dosRpqwEfb6/f94e9aee-52ab-4e2b-a0f5-e059ce7cf3e0.webp", kicker: "月下緣 · 월화의", title: "재회 분석" },
-  chat: { src: "https://d2ol7oe51mr4n9.cloudfront.net/user_3DbVBBUg293N8F55dosRpqwEfb6/5b34da31-de16-44d2-9f93-f43af8160f6a.webp", kicker: "月下緣 · 월화의", title: "카톡 분석" },
+  /* 11/29: 카톡 분석은 서아 전용 (재회·책은 월화 그대로) */
+  chat: { src: "/wolhwa/seoa/set/hand_offer.webp", kicker: "月下緣 · 서아의", title: "카톡 분석" },
   book: { src: "https://d2ol7oe51mr4n9.cloudfront.net/user_3DbVBBUg293N8F55dosRpqwEfb6/b1cd4fe1-adad-4750-90e5-1de2bbf92cc0.webp", kicker: "月下緣 · 내 사연으로 쓴", title: "심층 리포트" },
 };
 
@@ -85,7 +86,7 @@ export default function PackSheet({
           {/* 배너 */}
           <div className="relative aspect-[1200/514] w-full overflow-hidden bg-[#2a0f18]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={b.src} alt="" className="h-full w-full object-cover" />
+            <img src={b.src} alt="" className={service === "chat" ? "absolute right-0 top-0 h-full w-[60%] object-cover object-[50%_15%]" : "h-full w-full object-cover"} />
             <div className="absolute inset-y-0 left-0 flex w-[58%] flex-col justify-center bg-gradient-to-r from-[#1a070d]/85 via-[#1a070d]/55 to-transparent pl-5">
               <p className="text-[0.72rem] font-semibold tracking-[0.08em] text-[#e8c98a]">{b.kicker}</p>
               <p className="font-display mt-1 text-[1.75rem] font-black leading-tight text-[#fff4e6] [text-shadow:0_2px_14px_rgba(228,107,138,0.55)]">{b.title}</p>
