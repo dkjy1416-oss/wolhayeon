@@ -89,19 +89,32 @@ export async function askPersona(o: ChatOrder, msg: string, turns: { me: string;
     messages.push({ role: "assistant", content: t.them });
   });
   messages.push({ role: "user", content: turns.length ? msg : `${context(o)}\n\n[손님이 ${partner}에게 보낸 메시지]\n${msg}` });
-  try {
-    const r = await client.messages.create({ model, max_tokens: 300, system: PERSONA_SYSTEM(partner), messages }, { timeout: 30_000 });
-    const text = r.content
+  const call = async (ms: Anthropic.MessageParam[]) => {
+    const r = await client.messages.create({ model, max_tokens: 300, system: PERSONA_SYSTEM(partner), messages: ms }, { timeout: 30_000 });
+    return r.content
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
       .map((b) => b.text)
       .join("")
       .replace(/[#*]/g, "")
       .trim();
+  };
+  try {
+    let text = await call(messages);
+    /* 11/29 테스트: 그리움 같은 평범한 메시지에도 월화가 끼어들어 연습이 끊김 → 위험 신호가 없으면 한 번 더, 그 사람 답장만 */
+    if (text.startsWith("(월화)") && !CRISIS_RE.test(msg)) {
+      const last = messages[messages.length - 1];
+      const retry = [...messages.slice(0, -1), { role: "user" as const, content: `${last.content}\n\n(연습 계속 — 조언 없이 ${partner}의 카톡 답장만)` }];
+      const again = await call(retry);
+      if (again && !again.startsWith("(월화)")) text = again;
+    }
     return text || null;
   } catch {
     return null;
   }
 }
+
+/** 연습을 멈추고 마음을 살펴야 하는 말 (자해·죽음·위험) */
+const CRISIS_RE = /죽고|죽을|자살|자해|살기 ?싫|사라지고 ?싶|끝내고 ?싶|못 ?살겠|살 ?이유/;
 
 /** 진행 중인 가상 채팅(턴이 남은 마지막 세션)이 있으면 그 위치 */
 export function openPersona(o: ChatOrder): number {
