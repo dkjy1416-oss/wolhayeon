@@ -3,11 +3,12 @@
 /**
  * 대화 내보내기 파일 → 휴대폰 안에서 숫자 분석(무료, 서버 전송 없음) → 미리보기
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TempChart from "@/components/chat/TempChart";
 import InView from "@/components/fx/InView";
 import SplitWords from "@/components/fx/SplitWords";
 import CountUp from "@/components/fx/CountUp";
+import { SeoaBubble } from "@/components/chat/Seoa";
 import { parseChatExport, participants, analyzeChat, type Msg, type ChatStats } from "@/lib/chat/kakao-parse";
 import { listZip, readZipText, zipSupported, type ZipEntry } from "@/lib/chat/zip-read";
 
@@ -17,6 +18,126 @@ const GUIDE: [string, string[]][] = [
   ["PC 카톡", ["대화방 오른쪽 위 ≡ 메뉴", "대화 내용 → 대화 내보내기", ".txt 파일로 저장"]],
   ["인스타그램 DM", ["설정 → 계정 센터 → 내 정보 및 권한", "내 정보 다운로드 → 정보 일부 → 메시지만 선택", "형식 JSON · 미디어 화질 낮음으로 요청", "메일로 온 .zip 파일을 그대로 올리기 (압축 안 풀어도 돼요)"]],
 ];
+
+/* 11/29: 메일로 보내기 — 기기별 단계 */
+const MAIL_GUIDE: Record<string, string[]> = {
+  "안드로이드 카톡": ["대화방 오른쪽 위 ≡ 메뉴 → 톱니바퀴(채팅방 설정)", "대화 내용 내보내기 → 텍스트만 보내기", "공유 화면에서 Gmail · 메일 앱 고르기", "받는 사람에 위 주소 붙여 넣고 보내기"],
+  "아이폰 카톡": ["대화방 오른쪽 위 ≡ 메뉴 → 톱니바퀴(채팅방 설정)", "대화 내보내기 → 텍스트 메시지만 보내기", "공유 화면에서 메일 · Gmail 고르기", "받는 사람에 위 주소 붙여 넣고 보내기"],
+  "PC 카톡": ["대화방 ≡ 메뉴 → 대화 내용 → 대화 내보내기 (.txt 저장)", "메일을 새로 쓰고 받는 사람에 위 주소 넣기", "저장한 .txt 파일을 첨부해서 보내기"],
+  "인스타그램 DM": ["메일로 온 '내 정보 다운로드' .zip 메일을 열기", "전달 → 받는 사람에 위 주소 넣고 보내기"],
+};
+
+/** 11/29 운영자 요청(청월당 비교): 1회용 주소로 메일을 보내면 화면이 알아서 넘어감. 숫자 분석은 그대로 휴대폰 안에서. */
+/** 11/29: 메일로 보내기는 Resend 수신 주소 설정 전까지 숨김 (설정 후 true) */
+const MAIL_READY = false;
+
+function MailInbox({ device, setDevice, onFiles }: { device: string; setDevice: (d: string) => void; onFiles: (f: File[]) => void }) {
+  const onFilesRef = useRef(onFiles);
+  onFilesRef.current = onFiles;
+  const [box, setBox] = useState<{ token: string; address: string } | null>(null);
+  const [state, setState] = useState<"making" | "wait" | "got" | "off" | "expired">("making");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    let stop = false;
+    fetch("/api/chat/inbox", { method: "POST" })
+      .then((r) => r.json())
+      .then((j) => {
+        if (stop) return;
+        if (j?.ok) {
+          setBox({ token: j.token, address: j.address });
+          setState("wait");
+        } else setState("off");
+      })
+      .catch(() => !stop && setState("off"));
+    return () => {
+      stop = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!box || state !== "wait") return;
+    let stop = false;
+    const tick = async () => {
+      if (stop || document.hidden) return;
+      const j = await fetch(`/api/chat/inbox?t=${box.token}`, { cache: "no-store" }).then((r) => r.json()).catch(() => null);
+      if (stop || !j) return;
+      if (j.expired) return setState("expired");
+      if (j.ready && Array.isArray(j.files)) {
+        stop = true;
+        setState("got");
+        const files: File[] = [];
+        for (const f of j.files as { name: string; url: string }[]) {
+          const blob = await fetch(f.url).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+          if (blob) files.push(new File([blob], f.name));
+        }
+        fetch(`/api/chat/inbox?t=${box.token}`, { method: "DELETE" }).catch(() => {});
+        if (files.length) onFilesRef.current(files);
+        else setState("wait");
+      }
+    };
+    const id = setInterval(tick, 3000);
+    const onVis = () => tick();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      stop = true;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [box, state]);
+  const copy = async () => {
+    if (!box) return;
+    try {
+      await navigator.clipboard.writeText(box.address);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = box.address;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  if (state === "off")
+    return <p className="mt-4 rounded-2xl bg-black/25 px-4 py-4 text-[0.86rem] leading-[1.7] text-ivory-dim">지금은 메일 받기를 준비 중이에요. 위의 &apos;파일 올리기&apos;로 진행해 주세요.</p>;
+  return (
+    <div className="mt-4 rounded-2xl border border-[#e46b8a]/40 bg-ink-soft px-4 py-4">
+      <p className="text-[0.76rem] text-[#ff8fab]">나만의 1회용 받는 주소</p>
+      <p className="mt-1 break-all font-mono text-[0.95rem] font-semibold text-ivory">{box ? box.address : "주소 만드는 중…"}</p>
+      <button type="button" onClick={copy} disabled={!box} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-full bg-[#e46b8a] text-[0.95rem] font-bold text-white disabled:opacity-50">
+        {copied ? "복사했어요 ✓" : "주소 복사"}
+      </button>
+      <p className="mt-3 flex items-center justify-center gap-2 text-[0.8rem] text-ivory-dim">
+        {state === "got" ? (
+          "도착했어요! 휴대폰 안에서 읽는 중…"
+        ) : state === "expired" ? (
+          "주소가 만료됐어요. 새로고침해서 다시 받아 주세요."
+        ) : (
+          <>
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff8fab]" />
+            메일 기다리는 중 · 도착하면 이 화면이 알아서 넘어가요
+          </>
+        )}
+      </p>
+      <ol className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4">
+        {(MAIL_GUIDE[device] ?? MAIL_GUIDE["안드로이드 카톡"]).map((st, i) => (
+          <li key={st} className="flex items-start gap-2.5 text-[0.84rem] leading-[1.6] text-ivory">
+            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e46b8a]/20 text-[0.72rem] font-bold text-[#ff8fab]">{i + 1}</span>
+            {st}
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+        {Object.keys(MAIL_GUIDE).map((k) => (
+          <button key={k} type="button" onClick={() => setDevice(k)} className={`rounded-full px-3 py-1.5 text-[0.76rem] ${device === k ? "bg-ivory font-semibold text-ink" : "border border-white/15 text-ivory-dim"}`}>
+            {k.replace(" 카톡", "")}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 text-[0.74rem] leading-[1.6] text-ivory-dim">메일로 보낸 파일은 이 화면으로 옮기는 동안만 잠깐 보관하고 바로 지워요 (늦어도 2시간 뒤 자동 삭제). 숫자 계산은 휴대폰 안에서 해요.</p>
+    </div>
+  );
+}
 
 interface Room {
   kind: "kakao" | "ig";
@@ -64,6 +185,7 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
   const [people, setPeople] = useState<{ name: string; count: number }[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>("안드로이드 카톡");
+  const [via, setVia] = useState<"file" | "mail">("file");
   useEffect(() => {
     const ua = navigator.userAgent;
     if (/iPhone|iPad|iPod/i.test(ua)) setOpen("아이폰 카톡");
@@ -98,7 +220,7 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
   };
 
   /* 11/28: 여러 파일 · .zip(카톡 내보내기, 인스타 내 정보 다운로드) 지원 — 모두 휴대폰 안에서만 */
-  const onFiles = async (list: FileList | null) => {
+  const onFiles = async (list: FileList | File[] | null) => {
     setErr(null);
     const files = list ? Array.from(list) : [];
     if (!files.length) return;
@@ -167,16 +289,33 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
     <div className="mx-auto max-w-[560px] px-5 pb-24 pt-24">
       <p className="text-[0.74rem] tracking-[0.2em] text-gold">1단계 · 대화 파일 올리기</p>
       <SplitWords key={msgs ? "a" : "b"} as="h2" className="font-display mt-2 block text-[1.6rem] font-bold text-ivory" text={msgs ? "어느 쪽이 나예요?" : "대화 파일을 올려 주세요"} />
+      <SeoaBubble className="mt-3">{msgs ? "이름이 두 개 보이면, 내 쪽을 눌러 주세요. 나머지는 '그 사람'으로 바꿔 읽을게요." : "파일만 주시면 숫자는 바로 보여 드릴게요. 내보내는 방법은 아래에 있어요."}</SeoaBubble>
       {!msgs ? (
         <>
           <p className="mt-2 text-[0.9rem] leading-[1.8] text-ivory-dim">
-            숫자 분석은 <b className="text-ivory">이 휴대폰 안에서만</b> 계산해요. 결제 전에는 대화가 서버로 가지 않아요.
+            숫자 분석은 <b className="text-ivory">이 휴대폰 안에서만</b> 계산해요.{" "}
+            {via === "file" ? "결제 전에는 대화가 서버로 가지 않아요." : "메일로 받은 파일은 이 화면으로 옮기는 동안만 잠깐 거쳐 가요."}
           </p>
+          {MAIL_READY && <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-black/30 p-1 text-[0.86rem]">
+            {(
+              [
+                ["file", "파일 올리기"],
+                ["mail", "메일로 보내기"],
+              ] as const
+            ).map(([k, t]) => (
+              <button key={k} type="button" onClick={() => setVia(k)} className={`rounded-full py-2 ${via === k ? "bg-[#e46b8a] font-bold text-white" : "text-ivory-dim"}`}>
+                {t}
+              </button>
+            ))}
+          </div>}
+          {via === "mail" && <MailInbox device={open ?? "안드로이드 카톡"} setDevice={setOpen} onFiles={(f) => onFiles(f)} />}
+          {via === "file" && (<>
           <label className="mt-5 flex min-h-16 cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-[#e46b8a]/60 bg-ink-soft text-[1rem] font-semibold text-[#e46b8a]">
             {reading ? "휴대폰 안에서 읽는 중…" : "파일 고르기 (.txt · .zip · 인스타 DM)"}
             <input type="file" multiple accept=".txt,.csv,.json,.zip,text/plain,application/json,application/zip,application/x-zip-compressed" className="hidden" disabled={reading} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
           </label>
           <p className="mt-2 text-center text-[0.76rem] text-ivory-dim">카톡 .txt · 카톡/인스타 .zip 그대로 · 여러 파일 한 번에 가능</p>
+          </>)}
           {err && <p className="mt-3 text-[0.86rem] text-thread">{err}</p>}
           {rooms && (
             <div className="mt-5">
@@ -196,7 +335,7 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
             </div>
           )}
           {/* 11/29 운영자 요청(청월당 비교): 휴대폰을 알아서 골라 그 기기 단계만 번호로 보여 줌 · 다른 기기는 탭으로 */}
-          <div className={`${card} mt-6`}>
+          {via === "file" && <div className={`${card} mt-6`}>
             <p className="text-[0.82rem] font-semibold text-gold">대화 내보내는 방법 · {GUIDE.find(([k]) => k === open)?.[0] ?? GUIDE[0][0]}</p>
             <ol className="mt-3 flex flex-col gap-2">
               {(GUIDE.find(([k]) => k === open)?.[1] ?? GUIDE[0][1]).map((st, i) => (
@@ -219,7 +358,7 @@ export default function ChatFileFlow({ onReady, onQuiz }: { onReady: (r: FileRea
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
           <button type="button" onClick={onQuiz} className="mt-6 block w-full text-center text-[0.84rem] text-ivory-dim underline underline-offset-4">
             파일 내보내기가 어렵다면 — 캡처로 분석하기
           </button>
@@ -279,6 +418,7 @@ export function StatsPreview({ s, partnerLabel = "그 사람" }: { s: ChatStats;
       <p className="mt-1 text-[0.82rem] text-ivory-dim">
         {d(s.from)} ~ {d(s.to)}
       </p>
+      <SeoaBubble className="mt-3">여기까지는 무료로 계산한 숫자예요. 숫자만으로는 마음을 단정할 수 없어서, 그 뒤는 리포트에서 대화 문장과 같이 읽어요.</SeoaBubble>
       {/* 11/28 경쟁사 비교 후 추가: 한눈에 보이는 '대화 지분' */}
       {(() => {
         const me = Math.round((s.msgs.me / Math.max(1, s.msgs.me + s.msgs.partner)) * 100);
@@ -319,7 +459,7 @@ export function StatsPreview({ s, partnerLabel = "그 사람" }: { s: ChatStats;
         </p>
       </InView>
       <div className="mt-3 grid grid-cols-1 gap-3">
-        {vs("먼저 말 건 횟수 (6시간 넘게 쉬었다가)", s.starts.me, s.starts.partner, `대화를 여는 쪽의 ${firstShare}%가 나예요.`)}
+        {vs("먼저 말 건 횟수 (6시간 넘게 쉬었다가)", s.starts.me, s.starts.partner, s.starts.me + s.starts.partner > 0 ? `대화를 여는 쪽의 ${firstShare}%가 나예요.` : "6시간 넘게 쉬었다가 다시 시작한 대화는 아직 없어요.")}
         {vs("답장 시간 (중앙값)", fmtMin(s.replyMin.me), fmtMin(s.replyMin.partner), s.partnerReplyEarly !== null && s.partnerReplyLate !== null ? `${partnerLabel} 답장: 앞 기간 ${fmtMin(s.partnerReplyEarly)} → 최근 ${fmtMin(s.partnerReplyLate)}` : undefined)}
         {vs("만나자는 말", `${s.meetAsk.me}회`, `${s.meetAsk.partner}회`)}
         {vs("'다음에·언젠가'", `${s.vague.me}회`, `${s.vague.partner}회`)}

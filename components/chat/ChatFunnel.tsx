@@ -20,6 +20,7 @@ import SplitWords from "@/components/fx/SplitWords";
 import InView from "@/components/fx/InView";
 import ShareTypeButton from "@/components/chat/ShareTypeButton";
 import ChatProcessing from "@/components/chat/ChatProcessing";
+import { SeoaBubble } from "@/components/chat/Seoa";
 
 type Step = "intro" | "track" | "file" | "ctx" | "quiz" | "free" | "form";
 
@@ -263,6 +264,7 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
         <p className="text-[0.74rem] tracking-[0.2em] text-gold">시작하기 전에</p>
         <SplitWords as="h2" className="font-display mt-2 block text-[1.6rem] font-bold leading-snug text-ivory" text="그 사람과 지금 어떤 사이예요?" />
         <p className="mt-2 text-[0.88rem] leading-[1.8] text-ivory-dim">고른 상황에 맞춰 리포트가 보는 관점이 달라져요. 가격은 같아요.</p>
+        <SeoaBubble className="mt-4">어떤 사이인지에 따라 같은 &lsquo;응&rsquo;도 다르게 읽혀요. 지금 가장 가까운 걸 골라 주세요.</SeoaBubble>
         {/* 11/29 운영자 요청(청월당 비교): 2칸 → 낙서 캐릭터 4칸 카드. 기본 이모지 대신 월하연 크레용 캐릭터 */}
         <div className="mt-6 grid grid-cols-2 gap-3">
           {(

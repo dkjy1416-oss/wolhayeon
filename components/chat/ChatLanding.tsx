@@ -18,6 +18,7 @@ import { maskName, type ReviewView } from "@/components/home4/ReviewCard";
 import { SAVED_REVIEWS } from "@/lib/home/reviews-saved";
 import type { SiteTotals } from "@/lib/site-totals";
 import type { PublicReview } from "@/lib/reviews";
+import { SeoaBubble, SeoaCard, seoaImg } from "@/components/chat/Seoa";
 
 type Line = { me?: boolean; text: string; time?: string; note?: string };
 
@@ -39,17 +40,7 @@ function Bubbles({ lines, name = "그 사람" }: { lines: Line[]; name?: string 
 }
 
 /** 11/29: 예시 말풍선 밑 서아의 한 줄 (캐릭터가 직접 읽어 주는 느낌) */
-function WolhwaNote({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-2">
-      <img src="/wolhwa/seoa/avatar.webp" alt="서아" className="h-7 w-7 shrink-0 rounded-full border border-[#e46b8a]/50 object-cover" />
-      <p className="rounded-2xl rounded-tl-md border border-[#e46b8a]/30 bg-[#2a1820] px-3 py-2 text-[0.78rem] leading-[1.6] text-[#f3d6de]">
-        <b className="mr-1 text-[#ff8fab]">서아</b>
-        {children}
-      </p>
-    </div>
-  );
-}
+const WolhwaNote = SeoaBubble;
 
 const EX_WEEKS = [
   { label: "9/1주", me: 62, partner: 71 },
@@ -61,6 +52,7 @@ const EX_WEEKS = [
 
 const CARDS: {
   no: string;
+  img: string;
   q: string;
   tags: string[];
   chat: Line[];
@@ -71,6 +63,7 @@ const CARDS: {
 }[] = [
   {
     no: "01",
+    img: "chin_rest",
     q: "그 사람은 지금\n나를 어떻게 생각할까?",
     tags: ["#먼저연락", "#답장속도", "#질문빈도"],
     chat: [
@@ -85,6 +78,7 @@ const CARDS: {
   },
   {
     no: "02",
+    img: "window_back",
     q: "우리 관계는 앞으로\n어디로 흘러갈까?",
     tags: ["#만나자는말", "#다음에·언젠가", "#대화마무리"],
     chat: [
@@ -102,6 +96,7 @@ const CARDS: {
   },
   {
     no: "03",
+    img: "card_heart",
     q: "말하지 않고\n숨기는 마음은 뭘까?",
     tags: ["#감정단어", "#밤연락", "#온도차"],
     chat: [
@@ -118,6 +113,7 @@ const CARDS: {
   },
   {
     no: "04",
+    img: "pen_paper",
     q: "그래서 다음엔\n뭐라고 보내야 할까?",
     tags: ["#보내면안되는말", "#다음메시지3개", "#예상반응"],
     chat: [
@@ -199,56 +195,33 @@ export default function ChatLanding({
           첫 화면에는 금액을 절대 보이지 않는다 (금액은 아래 구간·따라다니는 버튼에만). */}
       {/* 11/29 운영자 요청(청월당 시아 비교): 캐릭터가 없어 심심함 → 서아가 첫 화면에서 직접 맞이하고, 예시 말풍선마다 서아가 한 줄 읽어 줌.
           말투 원칙: 상대 마음은 '가능성'으로만, 단정·보장 없음. */}
+      {/* 11/29 2차 운영자 요청: 첫 화면 서아가 너무 작고 어색함 → 서아를 화면 가득, 제목은 그림 위에, 버튼은 바로 아래 */}
       <section className="relative overflow-hidden">
-        <div className="relative mx-auto h-[min(40svh,360px)] w-full max-w-[560px]" aria-hidden>
-          <img src="/wolhwa/seoa/hero.webp" alt="" className="h-full w-full object-cover object-[50%_12%]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0e0b0d]/30 via-transparent to-[#0e0b0d]" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#0e0b0d]" />
-        </div>
-        <div className="relative mx-auto -mt-16 w-full max-w-[560px] px-5 pb-8 text-center">
-          <p className="inline-block rounded-full border border-[#e8b04a]/40 bg-[#0e0b0d]/70 px-3.5 py-1 text-[0.78rem] text-[#e8c886] backdrop-blur">月下緣 서아의 카톡 대화 읽기</p>
-          <p className="mt-4 text-[0.95rem] font-bold text-[#e46b8a]">혹시 오늘도,</p>
-          <h1 className="font-display mt-2 text-[1.5rem] leading-[1.45] text-[#efe6d8]">
-            <SplitWords text={"'응' 한 글자에\n하루 종일\n마음이 쓰였나요?"} />
-          </h1>
-          <p className="mx-auto mt-3 max-w-[20rem] text-[0.88rem] leading-[1.7] text-white/70">
-            대화 파일만 주세요. 숫자로 먼저 보여 드리고,
-            <br />그 숫자 뒤의 마음은 제가 같이 읽어 드릴게요.
+        <div className="relative mx-auto w-full max-w-[560px]">
+          <img src={seoaImg("hand_offer")} alt="카톡 대화를 읽어 주는 서아" fetchPriority="high" className="block aspect-[2/3] max-h-[86svh] w-full object-cover object-top" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0e0b0d]/70 to-transparent" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-b from-transparent via-[#0e0b0d]/80 to-[#0e0b0d]" aria-hidden />
+          <p className="fx-pop absolute right-4 top-[17%] max-w-[46%] rounded-2xl rounded-bl-md border border-[#e46b8a]/40 bg-[#1d1418]/90 px-3.5 py-2.5 text-left text-[0.84rem] leading-[1.55] text-[#f3d6de] shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur">
+            <b className="block text-[0.72rem] text-[#ff8fab]">서아</b>
+            그 대화, 저랑 같이 읽어 볼래요?
           </p>
-
-          {/* 진짜 카톡 같은 대화 카드 (예시 화면) + 서아의 한 줄 */}
-          <InView className="reveal mx-auto mt-6 max-w-[340px] rounded-[1.6rem] border border-white/10 bg-[#1a1618]/85 p-4 text-left shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur">
-            <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
-              <span className="h-8 w-8 rounded-[0.7rem] bg-white/15" aria-hidden />
-              <span className="text-[0.9rem] text-white/80">그 사람</span>
-            </div>
-            <div className="mt-3 flex flex-col gap-2.5 text-[0.9rem]">
-              <div className="flex items-end justify-end gap-1.5">
-                <span className="text-[0.66rem] text-white/40">오후 7:12</span>
-                <span className="rounded-2xl rounded-tr-md bg-[#fee500] px-3.5 py-2 text-[#191919]">오늘 뭐 해? 저녁은 먹었어?</span>
-              </div>
-              <div className="flex items-end gap-1.5">
-                <span className="rounded-2xl rounded-tl-md bg-white/12 px-3.5 py-2 text-white/90">응</span>
-                <span className="text-[0.66rem] text-white/40">오후 11:48</span>
-              </div>
-              <WolhwaNote>4시간 36분 만의 한 글자. 바빴던 날일 수도, 대화를 줄이는 중일 수도 있어요. 하루치로는 몰라요.</WolhwaNote>
-              <div className="flex items-end justify-end gap-1.5">
-                <span className="flex flex-col items-end text-[0.66rem] leading-tight">
-                  <b className="font-bold text-[#fee500]">1</b>
-                  <span className="text-white/40">오후 11:52</span>
-                </span>
-                <span className="rounded-2xl rounded-tr-md bg-[#fee500] px-3.5 py-2 text-[#191919]">바빴구나ㅎㅎ 내일은?</span>
-              </div>
-              <WolhwaNote>답이 짧을수록 질문을 더 붙이게 되죠. 그래서 몇 달 치 흐름을 같이 봐야 해요.</WolhwaNote>
-            </div>
-            <p className="mt-3 flex justify-between text-[0.7rem] text-white/45">
-              <span>답장까지 <b className="text-[#ff8fab]">4시간 36분</b></span>
-              <span>예시 화면</span>
+          <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-center">
+            <p className="inline-block rounded-full border border-[#e8b04a]/40 bg-[#0e0b0d]/70 px-3.5 py-1 text-[0.78rem] text-[#e8c886] backdrop-blur">月下緣 서아의 카톡 대화 읽기</p>
+            <p className="mt-3 text-[0.95rem] font-bold text-[#ff8fab]">혹시 오늘도,</p>
+            <h1 className="font-display mt-1.5 text-[1.6rem] leading-[1.4] text-[#efe6d8] [text-shadow:0_2px_16px_rgba(0,0,0,0.8)]">
+              {"'응' 한 글자에\n하루 종일 마음이 쓰였나요?".split("\n").map((l) => (
+                <span key={l} className="block">{l}</span>
+              ))}
+            </h1>
+            <p className="mx-auto mt-2.5 max-w-[21rem] text-[0.86rem] leading-[1.7] text-white/75">
+              대화 파일만 주세요. 숫자로 먼저 보여 드리고,
+              <br />그 숫자 뒤의 마음은 제가 같이 읽어 드릴게요.
             </p>
-          </InView>
-
+          </div>
+        </div>
+        <div className="relative mx-auto w-full max-w-[560px] px-5 pb-8 text-center">
           {visitors >= 100 && (
-            <div className="mt-6 flex justify-center">
+            <div className="mt-2 flex justify-center">
               <p className="relative rounded-full border border-[#e46b8a]/40 bg-[#1d181b]/90 px-4 py-2 text-[0.84rem] font-semibold text-white">
                 누적 고객{" "}
                 <b className="mx-0.5 text-[1.1rem] text-[#ff8fab] [text-shadow:0_0_12px_rgba(255,143,171,0.5)]">
@@ -259,7 +232,7 @@ export default function ChatLanding({
               </p>
             </div>
           )}
-          <div ref={heroCtaRef} className={visitors >= 100 ? "mt-4" : "mt-6"}>
+          <div ref={heroCtaRef} className={visitors >= 100 ? "mt-4" : "mt-2"}>
             <button type="button" onClick={onFile} className="fx-sheen flex min-h-14 w-full items-center justify-center rounded-full bg-[#e46b8a] px-5 text-[1.05rem] font-bold text-white shadow-[0_0_40px_rgba(228,107,138,0.35)] active:opacity-85">
               내 카톡으로 무료 분석 시작
             </button>
@@ -272,22 +245,59 @@ export default function ChatLanding({
         </div>
       </section>
 
+      {/* 서아가 읽는 방식 — 예시 대화 + 서아의 한 줄 */}
+      <section className="mx-auto mt-6 max-w-[560px] px-5">
+        <p className="fx-kicker text-[#e46b8a]">How Seoa reads</p>
+        <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"서아는 이렇게\n한 줄씩 같이 읽어요"} />
+        <InView className="reveal mx-auto mt-5 rounded-[1.6rem] border border-white/10 bg-[#1a1618]/85 p-4 text-left shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
+          <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
+            <span className="h-8 w-8 rounded-[0.7rem] bg-white/15" aria-hidden />
+            <span className="text-[0.9rem] text-white/80">그 사람</span>
+          </div>
+          <div className="mt-3 flex flex-col gap-2.5 text-[0.9rem]">
+            <div className="flex items-end justify-end gap-1.5">
+              <span className="text-[0.66rem] text-white/40">오후 7:12</span>
+              <span className="rounded-2xl rounded-tr-md bg-[#fee500] px-3.5 py-2 text-[#191919]">오늘 뭐 해? 저녁은 먹었어?</span>
+            </div>
+            <div className="flex items-end gap-1.5">
+              <span className="rounded-2xl rounded-tl-md bg-white/12 px-3.5 py-2 text-white/90">응</span>
+              <span className="text-[0.66rem] text-white/40">오후 11:48</span>
+            </div>
+            <WolhwaNote>4시간 36분 만의 한 글자. 바빴던 날일 수도, 대화를 줄이는 중일 수도 있어요. 하루치로는 몰라요.</WolhwaNote>
+            <div className="flex items-end justify-end gap-1.5">
+              <span className="flex flex-col items-end text-[0.66rem] leading-tight">
+                <b className="font-bold text-[#fee500]">1</b>
+                <span className="text-white/40">오후 11:52</span>
+              </span>
+              <span className="rounded-2xl rounded-tr-md bg-[#fee500] px-3.5 py-2 text-[#191919]">바빴구나ㅎㅎ 내일은?</span>
+            </div>
+            <WolhwaNote>답이 짧을수록 질문을 더 붙이게 되죠. 그래서 몇 달 치 흐름을 같이 봐야 해요.</WolhwaNote>
+          </div>
+          <p className="mt-3 flex justify-between text-[0.7rem] text-white/45">
+            <span>답장까지 <b className="text-[#ff8fab]">4시간 36분</b></span>
+            <span>예시 화면</span>
+          </p>
+        </InView>
+      </section>
+
       {/* 3단계 */}
       <section className="mx-auto mt-10 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e8b04a]">How it works</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.6rem] font-bold" text="딱 3단계면 끝" />
+        <SeoaBubble className="mt-3">어려운 건 없어요. 파일만 올려 주시면 숫자는 바로, 해석은 제가 이어서 읽어 드려요.</SeoaBubble>
         <ol className="mt-4 flex flex-col gap-3">
           {[
             ["대화 내보내기", "카톡 대화방 → 메뉴 → 대화 내보내기 (텍스트만). 인스타 DM 파일도 돼요."],
             ["파일 올리고 무료 숫자 분석", "주별 대화 온도, 먼저 연락한 횟수, 답장 시간 변화를 바로 보여 드려요. 이 단계는 무료예요."],
             ["해석 리포트 받기", "결제하면 1~2분 안에 서아가 대화 전체를 읽고 해석과 다음 메시지까지 정리해 드려요."],
           ].map(([t, d], i) => (
-            <InView as="li" key={t} className="reveal fx-glass flex gap-3 rounded-2xl px-4 py-4" style={{ transitionDelay: `${i * 120}ms` }}>
+            <InView as="li" key={t} className="reveal fx-glass flex items-center gap-3 rounded-2xl py-3 pl-4 pr-3" style={{ transitionDelay: `${i * 120}ms` }}>
               <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e46b8a] to-[#8a2442] text-[1rem] font-bold">{i + 1}</span>
               <span className="min-w-0">
                 <b className="block text-[0.98rem]">{t}</b>
                 <span className="mt-0.5 block text-[0.84rem] leading-[1.7] text-white/65">{d}</span>
               </span>
+              <img src={seoaImg(["envelope", "crystal_ball", "letter_read"][i])} alt="" loading="lazy" className="aspect-[3/4] w-[4.6rem] shrink-0 rounded-xl object-cover object-top" />
             </InView>
           ))}
         </ol>
@@ -320,6 +330,9 @@ export default function ChatLanding({
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e8b04a]">Privacy</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"카톡, 올려도 괜찮을까요?\n서아가 지키는 세 가지"} />
+        <SeoaCard img="finger_lip" className="mt-5">
+          이건 우리 둘만 아는 얘기예요. 그래서 대화는 꼭 필요한 만큼만 읽고, 끝나면 지워요.
+        </SeoaCard>
         <div className="mt-5 flex flex-col gap-2.5">
           {[
             ["01", "무료 숫자는 내 휴대폰 안에서", "답장 시간·먼저 연락한 횟수 같은 무료 분석은 휴대폰 안에서 계산해요. 서버로 보내지 않아요."],
@@ -346,9 +359,14 @@ export default function ChatLanding({
       {CARDS.map((c) => (
         <section key={c.no} className="mx-auto mt-10 max-w-[560px] px-5">
           <InView className="reveal fx-glass rounded-[28px] px-5 py-6" threshold={0.12}>
-            <p className="font-display fx-rose text-[2.2rem] font-black leading-none">{c.no}</p>
-            <h3 className="font-display mt-2 whitespace-pre-line text-[1.4rem] font-bold leading-[1.35]">{c.q}</h3>
-            <p className="mt-2 text-[0.76rem] text-white/45">{c.tags.join(" ")}</p>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-display fx-rose text-[2.2rem] font-black leading-none">{c.no}</p>
+                <h3 className="font-display mt-2 whitespace-pre-line text-[1.35rem] font-bold leading-[1.35]">{c.q}</h3>
+                <p className="mt-2 text-[0.76rem] text-white/45">{c.tags.join(" ")}</p>
+              </div>
+              <img src={seoaImg(c.img)} alt="" loading="lazy" className="aspect-[3/4] w-[5.6rem] shrink-0 rounded-2xl border border-white/10 object-cover object-top" />
+            </div>
             <div className="mt-4">
               <Bubbles lines={c.chat} />
             </div>
@@ -382,7 +400,7 @@ export default function ChatLanding({
               )}
             </div>
             <div className="fx-hair mt-5" />
-            <p className="font-display mt-4 text-[1.08rem] font-bold leading-[1.7]">{c.head}</p>
+            <SeoaBubble big className="mt-4">{c.head}</SeoaBubble>
             <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3">
               <p className="text-[0.72rem] font-semibold text-white/50">근거</p>
               <ul className="mt-1 flex flex-col gap-1 text-[0.82rem] text-white/80">
@@ -402,6 +420,9 @@ export default function ChatLanding({
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e46b8a]">Report</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"리포트에는\n이런 것들이 담겨요"} />
+        <SeoaCard img="book_read" flip className="mt-5">
+          열네 가지를 하나씩, 실제 대화 문장을 근거로 붙여서 정리해 드려요.
+        </SeoaCard>
         <div className="fx-glass mt-5 rounded-[24px] px-5 py-5">
           <ol className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[0.84rem]">
             {["서아의 총평", "두 사람의 대화 온도", "대화의 균형", "대화가 달라진 지점", "그 사람 마음의 가능성", "말과 행동의 온도차", "그 사람의 신호", "앞으로의 흐름", "내가 잘하고 있는 것", "내 말 습관", "지금 보내면 안 되는 말", "다음에 보낼 메시지", "반응별 다음 행동", "실천 계획"].map((t, i) => (
@@ -422,6 +443,9 @@ export default function ChatLanding({
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e8b04a]">Why Wolhwa</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.5rem] font-bold leading-[1.4]" text={"AI 채팅에 몇 줄 붙여넣는 것과\n뭐가 달라요?"} />
+        <SeoaCard img="point_up" className="mt-5">
+          몇 줄이 아니라 대화 전체를, 느낌이 아니라 숫자부터 봐요.
+        </SeoaCard>
         <div className="fx-glass mt-5 overflow-hidden rounded-[24px]">
           <div className="grid grid-cols-[1fr_1fr] border-b border-white/10 text-[0.78rem] font-semibold">
             <p className="px-4 py-3 text-white/50">몇 줄 붙여넣기</p>
@@ -446,6 +470,7 @@ export default function ChatLanding({
       <section className="mx-auto mt-14 max-w-[560px] px-5">
         <p className="fx-kicker text-[#e8b04a]">FAQ</p>
         <SplitWords as="h2" className="font-display mt-3 block text-[1.6rem] font-bold" text="자주 묻는 질문" />
+        <SeoaBubble className="mt-3">많이 물어보시는 것만 모아 뒀어요. 더 궁금한 건 오른쪽 아래 상담 버튼으로 물어봐 주세요.</SeoaBubble>
         <div className="mt-4 flex flex-col gap-2">
           {[
             ["내 대화가 밖으로 새어 나가진 않나요?", "무료 숫자 분석은 내 휴대폰 안에서만 계산하고 서버로 보내지 않아요. 결제하면 리포트를 만들 때만 대화를 보내고, 리포트가 완성되면 원문은 바로 삭제해요. 결제하지 않으면 48시간 안에 삭제돼요."],
@@ -469,6 +494,18 @@ export default function ChatLanding({
       </section>
 
       <section ref={endRef} className="mx-auto max-w-[560px] px-5 pb-28 pt-12">
+        <div className="relative mb-5 overflow-hidden rounded-[28px] border border-white/10">
+          <img src={seoaImg("cards_spread")} alt="" loading="lazy" className="block aspect-[4/5] w-full object-cover object-top" />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-[#0e0b0d]" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-center">
+            <p className="font-display text-[1.35rem] font-bold leading-[1.45] text-[#efe6d8] [text-shadow:0_2px_14px_rgba(0,0,0,0.85)]">
+              준비되면, 대화 파일 하나면 돼요.
+              <br />
+              나머지는 제가 같이 읽을게요.
+            </p>
+            <p className="mt-1.5 text-[0.78rem] text-[#ff8fab]">— 서아</p>
+          </div>
+        </div>
         <a href="/chat/sample" className="mb-4 flex min-h-12 w-full items-center justify-center rounded-full border border-white/25 text-[0.92rem] text-white/85">
           결과 리포트 예시 먼저 보기
         </a>
