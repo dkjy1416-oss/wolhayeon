@@ -49,6 +49,8 @@ import { DELIVERY_TIME_TEXT, DELIVERY_DELAY_TEXT, HOW_IT_WORKS } from "@/lib/ser
 import { rememberOrder } from "@/components/book/ResumeOrder";
 import { logPayEvent } from "@/lib/pay-events";
 import PreviewPaySheet from "@/components/pay/PreviewPaySheet";
+import SignalPanel from "@/components/apply/SignalPanel";
+import { ritualSignals, type RitualSignals } from "@/lib/ritual-signals";
 import ResultCaptures from "@/components/apply/ResultCaptures";
 import Totals from "@/components/home3/Totals";
 import type { SiteTotals } from "@/lib/site-totals";
@@ -84,6 +86,7 @@ interface Preview {
 }
 
 /* 상황 구분: 서버(신청 내용 + 무료 결과)가 정해서 코드만 보낸다 */
+const SHOW_DUP_REVIEWS = false;
 type Situation = "boundary" | "lover" | "light" | "wait";
 type Stance = Preview["now_plan"]["stance"];
 
@@ -466,6 +469,8 @@ export default function PreviewExperience({
     px("ViewContent", { content_ids: [orderNumber], content_type: "product", value: price, currency: "KRW" }, { id: `${orderNumber}_ViewContent`, once: `${orderNumber}_ViewContent` });
   }, [preview, orderNumber, price]);
   const [situation, setSituation] = useState<Situation | null>(null);
+  /* 11/30 A-1~6: 지수·신호등·시점·궁합·첫 문장 */
+  const [signals, setSignals] = useState<RitualSignals | null>(null);
   /* 첫 구매가 마감 시각 (신청 후 24시간 · 서버가 정함) */
   const [offerEndsAt, setOfferEndsAt] = useState<number | null>(null);
   const [showLoading, setShowLoading] = useState(false);
@@ -558,6 +563,7 @@ export default function PreviewExperience({
         if (typeof json.situation === "string" && json.situation in LOCK_COPY)
           setSituation(json.situation as Situation);
         setOfferEndsAt(typeof json.offerEndsAt === "number" ? json.offerEndsAt : null);
+        if (json.signals && typeof json.signals.index === "number") setSignals(json.signals as RitualSignals);
         setPreview(json.preview as Preview);
         setPhase("ready");
         try {
@@ -643,6 +649,14 @@ export default function PreviewExperience({
             setName(cached.applicantName.trim());
           }
           setPreview(cached.preview as Preview);
+          /* 11/30: 캐시로 바로 열 때도 판단 카드 — 같은 계산을 이 기기의 신청 내용으로 */
+          try {
+            const app = loadApplication();
+            const risky = (app.safety_concerns ?? []).some((v: string) => ["physical_violence", "threats", "unwanted_contact", "obsession_control", "monitoring", "boundary_disrespect"].includes(v));
+            if (!risky) setSignals(ritualSignals(app, false, orderNumber));
+          } catch {
+            /* 판단 카드 없이 진행 */
+          }
           setPhase("ready");
           sessionStorage.removeItem(key);
           return;
@@ -1124,6 +1138,8 @@ export default function PreviewExperience({
               />
             </section>
 
+            {/* 11/30 운영자 요청 A-1~6: 판단을 먼저 — 지수·신호등·연락 시점·궁합·첫 문장 (안전 우려 사연은 숨김) */}
+            {signals && !safety && <SignalPanel s={signals} name={name} orderNumber={orderNumber} onLock={onLockClick} />}
             {/* 장면 2 — 설명하는 월화: 질문 → 판단 → 근거 → 가능성 → 기간 → 잠금 */}
             <section className="mt-6" aria-label="내 질문과 월화의 판단">
               {/* 11/27 운영자 요청: 글이 길어지는 판단 구간 앞에 루프 하나 — 얼굴이 위쪽인 상반신(휴대폰 보는 월화), 말풍선은 아래쪽부터 */}
@@ -1433,8 +1449,8 @@ export default function PreviewExperience({
             })()}
           </section>
 
-          {/* ---------- 6. 실제 이용 후기 (게시 동의한 실제 후기만 · 없으면 숨김) ---------- */}
-          {proof && proof.reviews.length > 0 && (
+          {/* ---------- 6. 실제 이용 후기 — 11/30 운영자 요청(C-1): 아래 PreviewExtras 후기와 겹쳐서 숨김 ---------- */}
+          {SHOW_DUP_REVIEWS && proof && proof.reviews.length > 0 && (
             <section className="mt-8 px-6" aria-label="실제 이용 후기">
               <div className="mx-auto max-w-[640px]">
                 <p className="text-[0.76rem] font-semibold tracking-wider text-gold">실제 이용 후기</p>
