@@ -20,6 +20,19 @@ export default async function AdminChatPage() {
         주문 {rows.length}건 · 캡처 업로드 {rows.filter((r) => r.image_count > 0).length}건 · 결제 {paid.length}건 · 매출{" "}
         {paid.reduce((a, r) => a + r.amount, 0).toLocaleString()}원 (패키지의 재회 분석은 재회 주문 쪽에 12,900원·결제수단 chat_bundle로 기록)
       </p>
+      {/* 11/29: 손님 주문으로 테스트하지 않도록 — 운영자 이메일·0원·예시 결과로 결제된 테스트 주문 */}
+      <section className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-gold-dim/30 bg-ink-soft px-4 py-3 text-[0.8rem] text-ivory-dim">
+        <span className="text-ivory">운영자 테스트 주문 만들기</span>
+        <form action="/api/admin/chat/test-order" method="POST">
+          <input type="hidden" name="track" value="on" />
+          <button className="rounded-full border border-gold-dim/50 px-3 py-1 text-gold">이어지는 사이</button>
+        </form>
+        <form action="/api/admin/chat/test-order" method="POST">
+          <input type="hidden" name="track" value="ex" />
+          <button className="rounded-full border border-gold-dim/50 px-3 py-1 text-gold">이미 헤어진 사이</button>
+        </form>
+        <span className="w-full text-[0.72rem]">결제 없이 0원 · 대표님 이메일 · 예시 결과로 만들어져요. 매출·통계에서 빠지고 메일은 안 가요. 목록 맨 위 &apos;결과 보기&apos;로 열어 테스트하세요.</span>
+      </section>
       {fn && (
         <section className="mt-5 rounded-2xl border border-gold-dim/30 bg-ink-soft px-4 py-4 text-[0.82rem] text-ivory-dim">
           <h2 className="text-[0.95rem] font-semibold text-ivory">최근 {fn.days}일 카톡 분석 흐름 (방문자 기준, 중복 없음)</h2>
