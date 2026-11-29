@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   if (age < 19 && !guardianOk)
     return NextResponse.json({ ok: false, message: "미성년자는 보호자 동의 확인이 필요해요." }, { status: 400 });
 
-  const product: ChatProduct = b.product === "chat_bundle" ? "chat_bundle" : "chat";
+  const product: ChatProduct = b.product === "chat_bundle" || b.product === "chat_all" ? b.product : "chat";
   const utmRaw = (b.utm ?? {}) as Record<string, unknown>;
   const utm: Record<string, string> = {};
   for (const k of ["s", "m", "c", "x", "r"]) {
