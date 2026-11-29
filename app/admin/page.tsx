@@ -6,7 +6,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { PAYMENTS_OPEN } from "@/lib/payment-availability";
 import { APOLOGY_PRICE_KRW, BOOK_COUPON_PRICE_KRW, isPromoActive } from "@/lib/ritual-types";
 import {
-  isOperatorEmail,
+  isTestRow,
   kstDate,
   kstDaysAgoStartIso,
   kstShort,
@@ -131,7 +131,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   /* 11/23 운영자 요청: 카톡 분석 결제도 메인 화면 결제·매출·최근 결제에 함께 (상품 이름으로 구분) */
   const chatRows = await listChatOrders(300).catch(() => []);
   const chatPaid: OrderRow[] = chatRows
-    .filter((c) => c.pay_status === "paid" && !isOperatorEmail(c.email))
+    .filter((c) => c.pay_status === "paid" && !isTestRow(c))
     .map((c) => ({
       kind: "chat",
       product: c.product,
@@ -151,10 +151,10 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const notBundleCopy = (r: OrderRow) => r.payment_method !== "chat_bundle";
 
   const recent = ((recentRes.data ?? []) as OrderRow[]).filter(
-    (r) => !isOperatorEmail(r.email)
+    (r) => !isTestRow(r)
   );
   const paidAll = ((attentionRes.data ?? []) as OrderRow[]).filter(
-    (r) => !isOperatorEmail(r.email)
+    (r) => !isTestRow(r)
   );
 
   const dayOf = (key: string) => {
@@ -181,7 +181,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   /* 11/23: 상품별 표 (오늘·어제·7일·30일) — 재회 쪽은 패키지 복사본 제외, 카톡 쪽 포함 */
   const yKey = kstDate(new Date(Date.now() - 86400000).toISOString());
   const chatDay = (key: string) => chatPaid.filter((r) => r.paid_at && kstDate(r.paid_at) === key);
-  const allSales = [...paidAll.filter(notBundleCopy), ...chatPaid].filter((r) => !isOperatorEmail(r.email));
+  const allSales = [...paidAll.filter(notBundleCopy), ...chatPaid].filter((r) => !isTestRow(r));
   const ranges: Array<(r: OrderRow) => boolean> = [
     (r) => !!r.paid_at && kstDate(r.paid_at) === todayKey,
     (r) => !!r.paid_at && kstDate(r.paid_at) === yKey,
@@ -212,7 +212,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   /* 11/17: 결제창 취소(고객이 닫음)와 운영자 테스트 주문은 실패로 세지 않음 — 진짜 실패(카드 거절·승인 실패 등)만 */
   const CANCEL_CODES = new Set(["USER_CANCEL", "PAY_PROCESS_CANCELED", "PAY_PROCESS_ABORTED"]);
   const operatorOrders = new Set(
-    ((recentRes.data ?? []) as OrderRow[]).filter((r) => isOperatorEmail(r.email)).map((r) => r.order_number)
+    ((recentRes.data ?? []) as OrderRow[]).filter((r) => isTestRow(r)).map((r) => r.order_number)
   );
   const payFailToday = failRes.error
     ? null
@@ -262,7 +262,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     (c) =>
       c.pay_status === "paid" &&
       !c.result &&
-      !isOperatorEmail(c.email) &&
+      !isTestRow(c) &&
       (c.gen_status === "failed" || (c.paid_at && Date.now() - new Date(c.paid_at).getTime() > 10 * 60 * 1000))
   );
   if (chatStuck.length)
