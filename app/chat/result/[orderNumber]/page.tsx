@@ -36,7 +36,7 @@ export default async function ChatResultPage({
     );
 
   const bundleHref =
-    o.product === "chat_bundle" && !o.bundle_redeemed_order ? `/chat/bundle?o=${orderNumber}&t=${encodeURIComponent(chatToken("bundle", orderNumber) ?? "")}` : null;
+    (o.product === "chat_bundle" || o.product === "chat_all") && !o.bundle_redeemed_order ? `/chat/bundle?o=${orderNumber}&t=${encodeURIComponent(chatToken("bundle", orderNumber) ?? "")}` : null;
 
   return (
     <main className="fx-grain bg-[#0e0b0d] min-h-[100svh] px-5 pb-24 pt-10">
