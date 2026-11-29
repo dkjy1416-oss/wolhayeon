@@ -22,10 +22,11 @@ export async function POST(request: Request) {
     // 실패 사유(키 미설정/불일치)를 구분해 알려주지 않음
     return NextResponse.json({ ok: false }, { status: 401 });
   }
-  const token = createSessionToken();
+  const remember = (body as Record<string, unknown>)?.remember !== false;
+  const token = createSessionToken(remember);
   if (!token) return NextResponse.json({ ok: false }, { status: 401 });
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(ADMIN_COOKIE_NAME, token, sessionCookieOptions());
+  res.cookies.set(ADMIN_COOKIE_NAME, token, sessionCookieOptions(remember));
   return res;
 }
