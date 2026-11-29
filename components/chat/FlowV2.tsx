@@ -207,7 +207,9 @@ export function StoryStep({
     const id = setTimeout(() => setLoading(false), 1400);
     return () => clearTimeout(id);
   }, []);
-  useEffect(() => window.scrollTo({ top: 0 }), [i]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [i]);
   const P = partnerLabel;
   const more = s.cnt.me >= s.cnt.partner ? "내" : `${P}`;
   const pct = (n: number) => Math.round((n / Math.max(1, s.total)) * 100);
