@@ -290,7 +290,7 @@ export function StoryStep({
     },
     {
       kicker: "대화의 리듬",
-      title: `이 방이 가장 활발한 건\n${s.peak < 5 ? "새벽" : s.peak < 12 ? "오전" : s.peak < 18 ? "오후" : "밤"} ${s.peak % 12 || 12}시`,
+      title: `이 방이 가장 활발한 건\n${s.peak === 0 ? "자정 무렵" : `${s.peak < 5 ? "새벽" : s.peak < 12 ? "오전" : s.peak < 18 ? "오후" : "밤"} ${s.peak % 12 || 12}시`}`,
       body: (
         <>
           <div className="flex h-36 items-end gap-[3px]">
