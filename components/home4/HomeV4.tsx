@@ -7,7 +7,7 @@
  * - 누적 숫자는 기존 월계수(Totals) 그대로.
  * - 가격·쿠폰 금액은 어디에도 표시하지 않는다. 후기·평점·숫자는 실제 데이터만.
  * - 들어올 때 붙은 utm 값은 다른 화면으로 이동할 때 그대로 넘긴다.
- * - 카카오 가입·쿠폰·보관함은 아직 정해지지 않아 '준비 중' 안내.
+ * - 11/30: 카카오 1초 가입(바로 카카오 동의 화면) · MY → /login 또는 /me · 보관함 → /box.
  * 11/26 2차: 칩을 누르면 묘수 /category 처럼 큰 카드만 뜨는 화면(무료는 얇고 긴 카드 · 무료 테스트 3종),
  *   하단 메뉴 '질문' → '칼럼'(/column), '영상' → 유튜브 쇼츠(/watch), '지금 이런 상황이라면' → 칼럼 글.
  */
@@ -36,6 +36,9 @@ const SNS_STAGE: Array<{ kind: "img" | "video"; src: string; poster?: string; al
 /* 상황 카드 — 칼럼으로 (파스텔 + 낙서 캐릭터) */
 const SIT_BG = ["#FFE6EC", "#FFF3D1", "#ECE7FF", "#E3F4EA", "#E4F0FF", "#FFEBDD"];
 import { BottomNav } from "@/components/home4/SubShell";
+
+type Member = { nickname: string; provider: string; coupon: "available" | "used" | "none" } | null;
+const KAKAO_JOIN = "/api/auth/kakao?next=/me";
 
 type Review = { id: number; rating: number; body: string; name: string; product: string; incentive: boolean };
 
@@ -402,14 +405,14 @@ function HeroCarousel({ u }: { u: (h: string) => string }) {
 
 /* ---------- ① 상단 띠: 묘수처럼 문구가 위로 올라가며 바뀜 (가격·쿠폰 금액·수상 없음) ---------- */
 const TICKER: Array<{ t: string; h?: string; bg: string }> = [
-  { t: "카카오 1초 회원가입 후 쿠폰팩 받기", bg: "#7A1E31" },
+  { t: "카카오 1초 회원가입 후 쿠폰팩 받기", h: "/api/auth/kakao?next=/me", bg: "#7A1E31" },
   { t: "내 사연으로 무료 미리보기 · 월화가 먼저 읽어 드려요", h: "/apply", bg: "#5A1627" },
   { t: "그 사람 카톡, 숫자 분석은 무료예요", h: "/chat", bg: "#7A1E31" },
   { t: "NEW! 120쪽 심층 재회 리포트", h: "/book", bg: "#5A1627" },
   { t: "보내면 안 되는 메시지 7가지 · 무료로 보기", h: "/free/no-send", bg: "#7A1E31" },
 ];
 
-function TopTicker({ u, onSoon }: { u: (h: string) => string; onSoon: (w: string) => void }) {
+function TopTicker({ u, onSoon, member }: { u: (h: string) => string; onSoon: (w: string) => void; member: Member }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = window.setInterval(() => setI((x) => (x + 1) % TICKER.length), 2800);
@@ -418,8 +421,14 @@ function TopTicker({ u, onSoon }: { u: (h: string) => string; onSoon: (w: string
   return (
     <div className="relative h-[34px] overflow-hidden transition-colors duration-500" style={{ background: TICKER[i].bg }}>
       <div className="transition-transform duration-500 ease-out" style={{ transform: `translateY(-${i * 34}px)` }}>
-        {TICKER.map((m, k) =>
-          m.h ? (
+        {TICKER.map((m0, k) => {
+          /* 11/30: 로그인한 회원에게는 가입 문구 대신 쿠폰함 */
+          const m = member && m0.h?.startsWith("/api/auth/kakao") ? { ...m0, t: member.coupon === "available" ? "쿠폰함에 가입 쿠폰이 있어요 · MY에서 보기" : "MY · 내 보관함 보기", h: "/me" } : m0;
+          return m.h?.startsWith("/api/") ? (
+            <a key={k} href={m.h} tabIndex={k === i ? 0 : -1} aria-hidden={k !== i} className="flex h-[34px] items-center justify-center gap-1 px-4 text-[13px] font-semibold text-white">
+              {m.t} <span aria-hidden>›</span>
+            </a>
+          ) : m.h ? (
             <Link key={k} href={u(m.h)} tabIndex={k === i ? 0 : -1} aria-hidden={k !== i} className="flex h-[34px] items-center justify-center gap-1 px-4 text-[13px] font-semibold text-white">
               {m.t} <span aria-hidden>›</span>
             </Link>
@@ -427,8 +436,8 @@ function TopTicker({ u, onSoon }: { u: (h: string) => string; onSoon: (w: string
             <button key={k} type="button" tabIndex={k === i ? 0 : -1} aria-hidden={k !== i} onClick={() => onSoon("카카오 회원가입")} className="flex h-[34px] w-full items-center justify-center gap-1 px-4 text-[13px] font-semibold text-white">
               {m.t} <span aria-hidden>›</span>
             </button>
-          )
-        )}
+          );
+        })}
       </div>
     </div>
   );
@@ -444,7 +453,16 @@ export default function HomeV4({ reviews, rating, totalsNode }: { reviews: Revie
   const [kw, setKw] = useState("");
   const [cat, setCat] = useState("top");
   const [daily, setDaily] = useState(false);
+  const [member, setMember] = useState<Member>(null);
   const today = todayDaily();
+
+  /* 11/30: 로그인 상태 — MY·가입 버튼에 씀 */
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => setMember(j?.member ?? null))
+      .catch(() => {});
+  }, []);
 
   const soon = (what: string) => {
     setToast(`${what}은(는) 준비 중이에요. 곧 열려요.`);
@@ -495,7 +513,7 @@ export default function HomeV4({ reviews, rating, totalsNode }: { reviews: Revie
     <div className="min-h-screen bg-[#050505]">
       <div className="relative mx-auto min-h-screen w-full max-w-[480px] overflow-x-hidden bg-[#0B0B0C] text-[#F5F5F5]">
         {/* ① 상단 카카오 가입 쿠폰 바 */}
-        <TopTicker u={u} onSoon={soon} />
+        <TopTicker u={u} onSoon={soon} member={member} />
 
         {/* ② 로고 · 검색 · MY */}
         <header className="flex items-center justify-between pl-4 pr-2 pt-2">
@@ -510,9 +528,9 @@ export default function HomeV4({ reviews, rating, totalsNode }: { reviews: Revie
               </svg>
               <span className="text-[10.5px] font-extrabold">검색</span>
             </button>
-            <button
-              type="button"
-              onClick={() => (saved && !paid ? (window.location.href = u(resumeHref)) : soon("MY"))}
+            <Link
+              href={member ? "/me" : "/login?next=/me"}
+              aria-label={member ? "MY" : "로그인"}
               className="relative flex h-[52px] w-[48px] flex-col items-center justify-center gap-0.5 text-[#F5F5F5]"
             >
               <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -520,8 +538,10 @@ export default function HomeV4({ reviews, rating, totalsNode }: { reviews: Revie
                 <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
               </svg>
               <span className="text-[10.5px] font-extrabold">MY</span>
-              <span className="absolute right-0 top-0.5 rounded-full bg-[#B3263F] px-1.5 text-[9px] font-extrabold leading-[14px] text-white">쿠폰</span>
-            </button>
+              {(!member || member.coupon === "available") && (
+                <span className="absolute right-0 top-0.5 rounded-full bg-[#B3263F] px-1.5 text-[9px] font-extrabold leading-[14px] text-white">쿠폰</span>
+              )}
+            </Link>
           </div>
         </header>
 
@@ -660,9 +680,15 @@ export default function HomeV4({ reviews, rating, totalsNode }: { reviews: Revie
               <span className="text-[11.5px] font-bold text-[#F3B6C2]">카카오 회원 전용</span>
               <span className="text-[20px] font-black leading-[1.3] text-white">첫 방문 쿠폰팩</span>
               <span className="text-[12px] text-white/85">가입하면 쿠폰함에 바로 들어가요</span>
-              <button type="button" onClick={() => soon("카카오 회원가입")} className="mt-2 w-fit rounded-full bg-[#FEE500] px-4 py-2 text-[12.5px] font-bold text-[#191919]">
-                카카오 1초 회원가입하고 받기 ›
-              </button>
+              {member ? (
+                <Link href="/me" className="mt-2 w-fit rounded-full bg-[#FEE500] px-4 py-2 text-[12.5px] font-bold text-[#191919]">
+                  MY 쿠폰함에서 보기 ›
+                </Link>
+              ) : (
+                <a href={KAKAO_JOIN} className="mt-2 w-fit rounded-full bg-[#FEE500] px-4 py-2 text-[12.5px] font-bold text-[#191919]">
+                  카카오 1초 회원가입하고 받기 ›
+                </a>
+              )}
             </div>
           </div>
         </section>
@@ -774,9 +800,9 @@ export default function HomeV4({ reviews, rating, totalsNode }: { reviews: Revie
         {/* 하단 고정: 카카오 가입 바 + 하단 메뉴 */}
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px]">
           <div className="pointer-events-auto px-4 pb-3">
-            <button
-              type="button"
-              onClick={() => soon("카카오 회원가입")}
+            {!member && (
+            <a
+              href={KAKAO_JOIN}
               className="flex h-[52px] w-full items-center justify-between rounded-[14px] bg-[#FEE500] px-4 text-[14px] font-bold text-[#191919] shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
             >
               <span className="flex items-center gap-2">
@@ -784,7 +810,8 @@ export default function HomeV4({ reviews, rating, totalsNode }: { reviews: Revie
                 카카오 1초 회원가입 후 쿠폰팩 받기
               </span>
               <span aria-hidden>›</span>
-            </button>
+            </a>
+            )}
           </div>
           <BottomNav
             active={cat === "free" ? "free" : "home"}

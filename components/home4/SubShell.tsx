@@ -7,7 +7,7 @@
 import { useState } from "react";
 import Link from "next/link";
 
-export type Tab = "home" | "free" | "column" | "watch";
+export type Tab = "home" | "free" | "column" | "watch" | "box";
 
 const ICON: Record<string, React.ReactNode> = {
   home: <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />,
@@ -37,12 +37,12 @@ const ICON: Record<string, React.ReactNode> = {
   ),
 };
 
-export const NAV: Array<{ id: Tab | "box"; label: string; href?: string }> = [
+export const NAV: Array<{ id: Tab; label: string; href?: string }> = [
   { id: "home", label: "홈", href: "/home" },
   { id: "free", label: "무료", href: "/home?cat=free" },
   { id: "column", label: "칼럼", href: "/column" },
   { id: "watch", label: "영상", href: "/watch" },
-  { id: "box", label: "보관함" },
+  { id: "box", label: "보관함", href: "/box" },
 ];
 
 export function NavIcon({ id }: { id: string }) {
