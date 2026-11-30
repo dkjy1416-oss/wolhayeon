@@ -15,6 +15,9 @@ export type Member = {
   created_at: string;
   last_login_at: string;
   logins: number;
+  /** 11/30 가입 쿠폰: 쿠폰을 붙인 주문 / 쿠폰으로 결제 완료된 주문 */
+  coupon_order?: string;
+  coupon_paid_order?: string;
 };
 
 async function ensure() {
@@ -37,6 +40,14 @@ export async function getMember(id: string): Promise<Member | null> {
   } catch {
     return null;
   }
+}
+
+export async function saveMember(m: Member): Promise<boolean> {
+  await ensure();
+  const r = await getSupabaseAdmin()
+    .storage.from(BUCKET)
+    .upload(pathOf(m.id), new Blob([JSON.stringify(m)], { type: "application/json" }), { upsert: true, contentType: "application/json", cacheControl: "no-cache" });
+  return !r.error;
 }
 
 /** 첫 로그인 = 가입, 이후 = 로그인 기록 갱신 */

@@ -334,9 +334,10 @@ export function listPriceKRW(now: number = Date.now()): number {
   return isPromoActive(now) ? RITUAL_PRICE_KRW : RITUAL_REGULAR_PRICE_KRW;
 }
 
-/** 첫 구매가 — 신청(=무료 미리보기)한 뒤 24시간 동안만 메시지 12,900원, 이후 정가 (운영자 결정 10/7) */
+/** 첫 구매가 — 신청(=무료 미리보기)한 뒤 72시간 동안만 메시지 12,900원, 이후 정가 (운영자 결정 10/7) */
 export const FIRST_OFFER_PRICE_KRW = RITUAL_PRICE_KRW;
-export const FIRST_OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
+/* 11/30 운영자 결정: 24시간 → 72시간 (리마인드 메일 기준도 같은 값) */
+export const FIRST_OFFER_WINDOW_MS = 72 * 60 * 60 * 1000;
 
 /** 이 주문의 첫 구매가 마감 시각(ms). 신청 시각을 알 수 없으면 null */
 export function firstOfferEndsAt(createdAt: unknown): number | null {
@@ -345,7 +346,7 @@ export function firstOfferEndsAt(createdAt: unknown): number | null {
 }
 
 /** 첫 구매가 기준 시각: 신청 시각과 리마인드 메일 발송 시각 중 늦은 쪽
- *  (리마인드 메일을 받은 때부터 다시 24시간 — 메일에 그렇게 안내함) */
+ *  (리마인드 메일을 받은 때부터 다시 72시간 — 메일에 그렇게 안내함) */
 export function offerAnchor(row: { created_at?: string | null; remind_sent_at?: string | null }): string | undefined {
   const c = Date.parse(row.created_at ?? "");
   const r = Date.parse(row.remind_sent_at ?? "");
@@ -353,13 +354,20 @@ export function offerAnchor(row: { created_at?: string | null; remind_sent_at?: 
   return Number.isFinite(c) ? (row.created_at as string) : undefined;
 }
 
+/* 11/30 운영자 결정: 카카오로 가입한 회원 첫 결제 3,000원 쿠폰 (재회 분석 메시지 상품만)
+   첫 구매가(72시간) 12,900 → 9,900원. 72시간이 지나면 쿠폰도 끝나 정가. 금액은 서버(주문 DB)에서만 정함.
+   9,900원은 예전 사과 쿠폰(10/4 종료)과 같은 금액 — 특가 기간이 끝난 뒤에는 이 쿠폰 뜻으로만 쓰인다. */
+export const KAKAO_COUPON_OFF_KRW = 3000;
+export const KAKAO_COUPON_PRICE_KRW = RITUAL_PRICE_KRW - KAKAO_COUPON_OFF_KRW;
+export const isKakaoCouponPrice = (n: unknown): boolean => n === KAKAO_COUPON_PRICE_KRW;
+
 export function isFirstOfferActive(createdAt: unknown, now: number = Date.now()): boolean {
   const end = firstOfferEndsAt(createdAt);
   return end !== null && now <= end;
 }
 
 /** 주문에 저장된 금액 → 지금 결제할 금액
- *  (특가·쿠폰 기한 안이면 그 금액, 아니면 신청 후 24시간 첫 구매가, 그 뒤엔 정가) */
+ *  (특가·쿠폰 기한 안이면 그 금액, 아니면 신청 후 72시간 첫 구매가, 그 뒤엔 정가) */
 export function resolveOrderPrice(
   stored: unknown,
   now: number = Date.now(),
@@ -371,12 +379,14 @@ export function resolveOrderPrice(
   ) {
     return stored as number;
   }
-  if (createdAt !== undefined && isFirstOfferActive(createdAt, now)) return FIRST_OFFER_PRICE_KRW;
+  if (createdAt !== undefined && isFirstOfferActive(createdAt, now))
+    return isKakaoCouponPrice(stored) ? KAKAO_COUPON_PRICE_KRW : FIRST_OFFER_PRICE_KRW;
   return listPriceKRW(now);
 }
 
 /** 가격 옆 표시 (취소선 가격 + 라벨) */
 export function priceBadge(amount: number): { strike: number | null; label: string } {
+  if (isKakaoCouponPrice(amount) && !isPromoActive()) return { strike: RITUAL_REGULAR_PRICE_KRW, label: "첫 구매가 + 카카오 가입 쿠폰 3,000원" };
   if (amount === APOLOGY_PRICE_KRW)
     return { strike: RITUAL_REGULAR_PRICE_KRW, label: `결제 오류 사과 쿠폰가 · ${PROMO_DEADLINE_TEXT}` };
   if (amount === RITUAL_PRICE_KRW)
@@ -390,13 +400,13 @@ export function priceBadge(amount: number): { strike: number | null; label: stri
 export function priceSentence(now: number = Date.now()): string {
   return isPromoActive(now)
     ? `${RITUAL_PRICE_KRW.toLocaleString()}원(재오픈 기념 특가, ${PROMO_DEADLINE_TEXT} · 정가 ${RITUAL_REGULAR_PRICE_KRW.toLocaleString()}원)`
-    : `${RITUAL_REGULAR_PRICE_KRW.toLocaleString()}원(무료 미리보기 후 24시간 안에 결제하면 첫 구매가 ${RITUAL_PRICE_KRW.toLocaleString()}원, 메시지+책 패키지도 ${BUNDLE_PRICE_KRW.toLocaleString()}원)`;
+    : `${RITUAL_REGULAR_PRICE_KRW.toLocaleString()}원(무료 미리보기 후 72시간 안에 결제하면 첫 구매가 ${RITUAL_PRICE_KRW.toLocaleString()}원, 메시지+책 패키지도 ${BUNDLE_PRICE_KRW.toLocaleString()}원)`;
 }
 
 /* ---------- 상품 (메시지 / 개인화 책 / 패키지) ---------- */
 export type Product = "message" | "book" | "bundle";
 export const BOOK_PRICE_KRW = 29000;
-/** 패키지 특가 — 메시지 특가와 같은 날(PROMO_END_MS) 마감 (이후 무료 미리보기 후 24시간 할인가로 사용) */
+/** 패키지 특가 — 메시지 특가와 같은 날(PROMO_END_MS) 마감 (이후 무료 미리보기 후 72시간 할인가로 사용) */
 export const BUNDLE_PRICE_KRW = 39900;
 /** 패키지 정가 — 특가 마감 후 (따로 사면 45,900원보다 3,000원 저렴) */
 export const BUNDLE_REGULAR_PRICE_KRW = 42900;
@@ -423,7 +433,7 @@ export function bundlePrice(now: number = Date.now()): number {
   return isPromoActive(now) ? BUNDLE_PRICE_KRW : BUNDLE_REGULAR_PRICE_KRW;
 }
 
-/** 첫 구매 24시간 동안 패키지도 함께 할인 (메시지 12,900원 + 책 29,000원 = 41,900원보다 싸게) — 운영자 결정 10/7 */
+/** 첫 구매 72시간 동안 패키지도 함께 할인 (메시지 12,900원 + 책 29,000원 = 41,900원보다 싸게) — 운영자 결정 10/7 */
 export const FIRST_OFFER_BUNDLE_PRICE_KRW = BUNDLE_PRICE_KRW;
 
 /** 이 주문 기준 지금 패키지 가격 (anchor = offerAnchor(주문)) */

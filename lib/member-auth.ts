@@ -62,4 +62,4 @@ export function kakaoConfig() {
 }
 
 /** 로그인 뒤 돌아갈 주소 — 우리 사이트 안 경로만 허용 */
-export const safeNext = (n: string | null | undefined) => (n && /^\/(?!\/)[\w\-/?=&.%]*$/.test(n) ? n : "/me");
+export const safeNext = (n: string | null | undefined) => (n && n.length < 600 && /^\/(?![\/\\])[^\s\\]*$/.test(n) ? n : "/me");

@@ -33,6 +33,7 @@ import {
   BUNDLE_REGULAR_PRICE_KRW,
   BOOK_UPGRADE_PRICE_KRW,
   isAllowedPrice,
+  KAKAO_COUPON_PRICE_KRW,
   productPrice,
   PROMO_GRACE_MS,
   offerAnchor,
@@ -180,6 +181,15 @@ export async function confirmOrderPayment(params: {
       markOrderPaid({ id: row.id, orderNumber, paymentKey: key, method, amountPaid, requestId });
 
     const afterPaid = async (method: string | null, amountPaid: number) => {
+      /* 11/30 카카오 가입 쿠폰가로 결제됐으면 그 회원 쿠폰 사용 처리 */
+      if (amountPaid === KAKAO_COUPON_PRICE_KRW) {
+        try {
+          const { markMemberCouponPaid } = await import("@/lib/member-coupon");
+          await markMemberCouponPaid(orderNumber);
+        } catch {
+          /* 다음 적용 때 다시 확인 */
+        }
+      }
       await notifyOperatorPaid({ orderNumber, applicantName, amount: amountPaid, method });
       await logPayEventServer(orderNumber, "pay_success", method);
       /* 11/20 메타 전환 API: 결제 완료 (토스 승인 후 · 브라우저와 같은 event_id) */

@@ -6,6 +6,7 @@ import "server-only";
  *  - 결제 전(pending) 주문만 상품을 바꾼다. 책 쿠폰·추가 구매 주문은 바꾸지 않는다.
  * 개인정보(이름·사연·이메일)는 돌려주지 않는다.
  */
+import { memberCouponState, withMemberCoupon } from "@/lib/member-coupon";
 import { cookies } from "next/headers";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
@@ -50,6 +51,8 @@ export type CheckoutState =
       bookSales: boolean;
       /** 관리자 로그인 + 운영자(테스트) 이메일 주문일 때만 — 결제 없이 전체 결과 보기 */
       adminFree: boolean;
+      /** 11/30 카카오 가입 쿠폰 상태 */
+      memberCoupon?: "none" | "available" | "used";
     };
 
 export async function prepareCheckout(orderNumber: string, productParam: string | null, paytest = false): Promise<CheckoutState> {
@@ -81,7 +84,9 @@ export async function prepareCheckout(orderNumber: string, productParam: string 
       const isUpgradeOrder = current === "book" && row.payment_amount === BOOK_UPGRADE_PRICE_KRW;
       const target: Product = bookSales && !couponLocked && isProduct(productParam) ? productParam : current;
       const base = current !== "message" && target === "message" ? row.message_amount ?? RITUAL_PRICE_KRW : row.payment_amount;
-      const want = isUpgradeOrder ? row.payment_amount : productPrice(target, base, Date.now(), offerAnchor(row));
+      const priced = isUpgradeOrder ? row.payment_amount : productPrice(target, base, Date.now(), offerAnchor(row));
+        /* 11/30: 카카오 가입 회원 첫 결제 3,000원 쿠폰 (메시지 첫 구매가 12,900 → 9,900원) */
+        const want = !isUpgradeOrder && target === "message" ? await withMemberCoupon(orderNumber, priced) : priced;
       if (!isUpgradeOrder && (want !== row.payment_amount || target !== current)) {
         const patch: Record<string, unknown> = { payment_amount: want, product: target };
         if (current === "message" && target !== "message") patch.message_amount = row.payment_amount;
@@ -145,5 +150,6 @@ export async function prepareCheckout(orderNumber: string, productParam: string 
     paymentsOpen,
     bookSales,
     adminFree,
+    memberCoupon: await memberCouponState(),
   };
 }

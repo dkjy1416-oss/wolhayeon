@@ -59,7 +59,7 @@ export type PreviewOutcome =
       applicantName: string;
       /** true = AI 개인화(또는 저장된 AI본), false = 즉석 템플릿 폴백 */
       generated: boolean;
-      /** 이 주문의 결제 금액 (사과 쿠폰 적용 시 쿠폰가, 신청 후 24시간은 첫 구매가) */
+      /** 이 주문의 결제 금액 (사과 쿠폰 적용 시 쿠폰가, 신청 후 72시간은 첫 구매가) */
       paymentAmount: number;
       /** 첫 구매가 마감 시각(ms) — 첫 구매가가 적용 중일 때만 */
       offerEndsAt: number | null;
