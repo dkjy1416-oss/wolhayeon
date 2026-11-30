@@ -87,6 +87,7 @@ interface Preview {
 
 /* 상황 구분: 서버(신청 내용 + 무료 결과)가 정해서 코드만 보낸다 */
 const SHOW_DUP_REVIEWS = false;
+const SHOW_DUP_EXAMPLES = false;
 type Situation = "boundary" | "lover" | "light" | "wait";
 type Stance = Preview["now_plan"]["stance"];
 
@@ -1517,7 +1518,8 @@ export default function PreviewExperience({
         </div>
       </section>
 
-      {/* ---------- 5. 읽을 수 있는 결과 예시 (확대 · 구매창 자동으로 안 열림) ---------- */}
+      {/* ---------- 5. 결과 예시 — 11/30 운영자 요청: 위 '결과에서 받는 것 POINT'와 반복이라 숨김 ---------- */}
+      {SHOW_DUP_EXAMPLES && (
       <section className="mt-8 px-6" aria-label="실제 결과 화면 예시">
         <div className="mx-auto max-w-[640px]">
           <ResultCaptures
@@ -1539,6 +1541,7 @@ export default function PreviewExperience({
           </div>
         </div>
       </section>
+      )}
 
       {PAYMENTS_OPEN ? (
         <>
