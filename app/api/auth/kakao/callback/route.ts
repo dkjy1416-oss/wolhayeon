@@ -1,7 +1,7 @@
 /** GET /api/auth/kakao/callback — 카카오가 돌려보낸 code로 회원 확인 → 가입/로그인 → 쿠키 */
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { KAKAO_STATE_COOKIE, MEMBER_COOKIE, createMemberToken, kakaoConfig, memberCookieOptions } from "@/lib/member-auth";
+import { KAKAO_STATE_COOKIE, MEMBER_COOKIE, createMemberToken, kakaoConfig, memberCookieOptions, safeNext } from "@/lib/member-auth";
 import { upsertMember } from "@/lib/member-store";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,10 @@ export async function GET(request: Request) {
   if (url.searchParams.get("error")) return fail("cancel");
   const code = url.searchParams.get("code");
   const store = await cookies();
-  const [state, next] = (store.get(KAKAO_STATE_COOKIE)?.value ?? "").split("|");
+  const raw = store.get(KAKAO_STATE_COOKIE)?.value ?? "";
+  const cut = raw.indexOf("|");
+  const state = cut > 0 ? raw.slice(0, cut) : "";
+  const next = cut > 0 ? safeNext(raw.slice(cut + 1)) : "/me";
   if (!code || !state || state !== url.searchParams.get("state")) return fail("state");
 
   try {
