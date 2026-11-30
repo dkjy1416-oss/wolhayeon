@@ -40,16 +40,19 @@ export default async function BoxPage() {
         )}
 
         <div className="mt-4 flex flex-col gap-2.5">
-          <LocalOrderCard skip={items.map((x) => x.order)} />
+          <LocalOrderCard
+            skip={items.map((x) => x.order)}
+            empty={
+              items.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#3a3a40] px-5 py-8 text-center">
+                  <p className="m-0 text-[15px] font-bold text-white">아직 담긴 게 없어요</p>
+                  <p className="m-0 mt-1.5 text-[13px] leading-[1.7] text-[#B5B5BA] [word-break:keep-all]">무료 미리보기를 받거나 결제하면 이곳에 자동으로 모여요.</p>
+                </div>
+              ) : null
+            }
+          />
           {items.length > 0 && <BoxList items={items} />}
         </div>
-
-        {me && items.length === 0 && (
-          <div className="mt-2 rounded-2xl border border-dashed border-[#3a3a40] px-5 py-8 text-center">
-            <p className="m-0 text-[15px] font-bold text-white">아직 담긴 게 없어요</p>
-            <p className="m-0 mt-1.5 text-[13px] leading-[1.7] text-[#B5B5BA] [word-break:keep-all]">무료 미리보기를 받거나 결제하면 이곳에 자동으로 모여요.</p>
-          </div>
-        )}
 
         <div className="mt-6 grid grid-cols-2 gap-2.5">
           <Link href="/apply" className="rounded-2xl bg-[#8E2338] px-4 py-4 text-[14px] font-extrabold text-white">
