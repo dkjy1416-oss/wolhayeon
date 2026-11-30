@@ -5,7 +5,7 @@ import { MEMBER_COOKIE } from "@/lib/member-auth";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const res = NextResponse.redirect(new URL("/me", request.url), 303);
+  const res = NextResponse.redirect(new URL("/home", request.url), 303);
   res.cookies.set(MEMBER_COOKIE, "", { path: "/", maxAge: 0 });
   return res;
 }
