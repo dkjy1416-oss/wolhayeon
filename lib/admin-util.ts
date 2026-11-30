@@ -16,7 +16,7 @@ export function isOperatorEmail(email: string | null | undefined): boolean {
 }
 
 /** 11/30 운영자 요청: 매출 집계에서 뺄 테스트 주문 (주문번호로) */
-export const TEST_ORDER_NUMBERS = new Set(["WH-20261128-99CMB", "WC-20261129-TFFRY"]);
+export const TEST_ORDER_NUMBERS = new Set(["WH-20261128-99CMB", "WC-20261129-TFFRY", "WH-20261130-Y6DX6"]);
 
 /** 통계 제외 대상 — 운영자·테스트 이메일 또는 테스트 주문번호 */
 export function isTestRow(r: { email?: string | null; order_number?: string | null }): boolean {
