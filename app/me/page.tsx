@@ -68,15 +68,18 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             </Link>
           </div>
           <div className="mt-2.5 flex flex-col gap-2.5">
-            <LocalOrderCard skip={items.map((x) => x.order)} />
-            {items.length > 0 ? (
-              <BoxList items={items} limit={3} />
-            ) : (
-              <Link href="/apply" className="block rounded-2xl border border-dashed border-[#3a3a40] px-5 py-6 text-center">
-                <span className="block text-[14px] font-bold text-white">아직 담긴 게 없어요</span>
-                <span className="mt-1 block text-[12.5px] text-[#E4627B]">재회 분석 무료 미리보기 받기 ›</span>
-              </Link>
-            )}
+            <LocalOrderCard
+              skip={items.map((x) => x.order)}
+              empty={
+                items.length === 0 ? (
+                  <Link href="/apply" className="block rounded-2xl border border-dashed border-[#3a3a40] px-5 py-6 text-center">
+                    <span className="block text-[14px] font-bold text-white">아직 담긴 게 없어요</span>
+                    <span className="mt-1 block text-[12.5px] text-[#E4627B]">재회 분석 무료 미리보기 받기 ›</span>
+                  </Link>
+                ) : null
+              }
+            />
+            {items.length > 0 && <BoxList items={items} limit={3} />}
           </div>
         </section>
 
