@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withMemberCoupon } from "@/lib/member-coupon";
 import { CONTENT_VIEW_LINE } from "@/lib/content-access-policy";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
@@ -131,7 +132,9 @@ export default async function CompletePage({
           current !== "message" && target === "message"
             ? row.message_amount ?? RITUAL_PRICE_KRW
             : row.payment_amount;
-        const want = isUpgradeOrder ? row.payment_amount : productPrice(target, base, Date.now(), offerAnchor(row));
+        const priced = isUpgradeOrder ? row.payment_amount : productPrice(target, base, Date.now(), offerAnchor(row));
+        /* 11/30: 카카오 가입 회원 첫 결제 3,000원 쿠폰 (메시지 첫 구매가 12,900 → 9,900원) */
+        const want = !isUpgradeOrder && target === "message" ? await withMemberCoupon(orderNumber, priced) : priced;
         if (!isUpgradeOrder && (want !== row.payment_amount || target !== current)) {
           /* 메시지 → 책·패키지로 바꿀 때 원래 메시지 금액(사과 쿠폰 9,900원 등)을 기억해 두었다가
              다시 메시지로 돌아오면 그대로 적용 */
@@ -347,7 +350,7 @@ export default async function CompletePage({
               product={product}
               amount={row.payment_amount}
               strike={product === "message" ? badge.strike : row.payment_amount < BUNDLE_REGULAR_PRICE_KRW ? BUNDLE_REGULAR_PRICE_KRW : null}
-              badgeLabel={product === "message" ? badge.label || null : row.payment_amount < BUNDLE_REGULAR_PRICE_KRW ? "첫 구매 24시간 가격" : null}
+              badgeLabel={product === "message" ? badge.label || null : row.payment_amount < BUNDLE_REGULAR_PRICE_KRW ? "첫 구매 72시간 가격" : null}
               offerEnd={offerEnd}
               after={regularPriceFor(product)}
               changed={changed === "1"}
