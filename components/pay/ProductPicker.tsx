@@ -26,9 +26,9 @@ export default function ProductPicker({
   orderNumber: string;
   selected: Product;
   messagePrice: number;
-  /** 이 주문 기준 패키지 가격 (첫 구매 24시간이면 할인가) */
+  /** 이 주문 기준 패키지 가격 (첫 구매 72시간이면 할인가) */
   bundlePrice?: number;
-  /** 첫 구매 24시간 적용 중 */
+  /** 첫 구매 72시간 적용 중 */
   offerOn?: boolean;
   basePath?: string;
   extraQuery?: string;
@@ -44,7 +44,7 @@ export default function ProductPicker({
       deadline: promo
         ? `패키지 특가 ${PROMO_DEADLINE_TEXT} · 이후 ${BUNDLE_REGULAR_PRICE_KRW.toLocaleString()}원`
         : offerOn && bundle < BUNDLE_REGULAR_PRICE_KRW
-          ? `첫 구매 24시간 특가 · 이후 ${BUNDLE_REGULAR_PRICE_KRW.toLocaleString()}원`
+          ? `첫 구매 72시간 특가 · 이후 ${BUNDLE_REGULAR_PRICE_KRW.toLocaleString()}원`
           : undefined,
       note:
         messagePrice + BOOK_PRICE_KRW > bundle

@@ -68,7 +68,7 @@ export default function BundleUpsell({
           <span className="text-[0.74rem] text-ivory-dim">
             따로 사면 <span className="line-through">{separate.toLocaleString()}원</span>
             {offerOn && bundlePrice < BUNDLE_REGULAR_PRICE_KRW && (
-              <span className="block text-thread">첫 구매 24시간 가격 · 이후 {BUNDLE_REGULAR_PRICE_KRW.toLocaleString()}원</span>
+              <span className="block text-thread">첫 구매 72시간 가격 · 이후 {BUNDLE_REGULAR_PRICE_KRW.toLocaleString()}원</span>
             )}
           </span>
           <span className="text-right">

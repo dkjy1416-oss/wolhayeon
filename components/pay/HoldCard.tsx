@@ -118,7 +118,7 @@ export default function HoldCard({
         </p>
         {offerOn && regular ? (
           <p className="mt-2 text-[0.82rem] leading-[1.7] text-[#cfc4bd]">
-            첫 구매 할인은 신청하고 24시간만 적용돼요. 시간이 지나면 {regular.toLocaleString()}원이에요.
+            첫 구매 할인은 신청하고 72시간만 적용돼요. 시간이 지나면 {regular.toLocaleString()}원이에요.
           </p>
         ) : null}
         {children}

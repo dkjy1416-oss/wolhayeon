@@ -1,6 +1,6 @@
 "use client";
 
-/** 첫 구매가 남은 시간 (신청 후 24시간) — 0이 되면 페이지를 새로 읽어 가격·결제 금액을 함께 바꾼다.
+/** 첫 구매가 남은 시간 (신청 후 72시간) — 0이 되면 페이지를 새로 읽어 가격·결제 금액을 함께 바꾼다.
     after: 선택한 상품의 할인 종료 후 가격 (regularPriceFor) */
 import { useEffect, useRef, useState } from "react";
 
@@ -77,7 +77,7 @@ export default function OfferCountdown({
   }
   if (bar) {
     return (
-      /* 11/17 요청: 눈에 띄게 — 흰 카드 + 큰 빨간 시계 + 남은 시간 막대(24시간 기준). 색은 테마와 무관하게 고정 */
+      /* 11/17 요청: 눈에 띄게 — 흰 카드 + 큰 빨간 시계 + 남은 시간 막대(72시간 기준). 색은 테마와 무관하게 고정 */
       <div
         className={`relative flex items-center justify-between overflow-hidden rounded-2xl border border-[#eba3ab] bg-white px-4 py-2.5 shadow-[0_2px_10px_rgba(208,20,44,0.08)] ${className}`}
         role="timer"
@@ -88,7 +88,7 @@ export default function OfferCountdown({
         <span
           aria-hidden
           className="absolute bottom-0 left-0 h-[3px] rounded-r-full bg-[#d0142c] transition-[width] duration-1000"
-          style={{ width: `${Math.min(100, Math.max(2, (left / (24 * 3600 * 1000)) * 100))}%` }}
+          style={{ width: `${Math.min(100, Math.max(2, (left / (72 * 3600 * 1000)) * 100))}%` }}
         />
       </div>
     );

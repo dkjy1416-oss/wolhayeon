@@ -15,7 +15,7 @@ import { preconnect } from "react-dom";
 import InAppBrowserNotice from "@/components/pay/InAppBrowserNotice";
 import { logPayEvent } from "@/lib/pay-events";
 import { loadWant } from "@/lib/purchase-intent";
-import { RITUAL_REGULAR_PRICE_KRW, BUNDLE_REGULAR_PRICE_KRW, BOOK_PRICE_KRW } from "@/lib/ritual-types";
+import { RITUAL_REGULAR_PRICE_KRW, RITUAL_PRICE_KRW, KAKAO_COUPON_PRICE_KRW, BUNDLE_REGULAR_PRICE_KRW, BOOK_PRICE_KRW } from "@/lib/ritual-types";
 import { CHAT_PRICE_KRW, CHAT_BUNDLE_PRICE_KRW, CHAT_ALL_PRICE_KRW } from "@/lib/chat/types";
 
 /* 11/29 대표 결정: 결제 팝업 3단 (재회 분석 / 추천 묶음 / 전부 받기 49,900원).
@@ -38,6 +38,7 @@ type Ready = {
   paymentsOpen: boolean;
   bookSales: boolean;
   adminFree: boolean;
+  memberCoupon?: "none" | "available" | "used";
 };
 
 export default function PreviewPaySheet({
@@ -279,6 +280,17 @@ export default function PreviewPaySheet({
               {freeBusy ? "처리 중…" : "관리자 · 결제 없이 전체 결과 보기"}
             </button>
           )}
+          {/* 11/30 카카오 가입 쿠폰 3,000원 (재회 분석 첫 구매가 12,900 → 9,900원) */}
+          {want === "message" && ready.messagePrice === KAKAO_COUPON_PRICE_KRW ? (
+            <p className="mb-3 rounded-xl bg-[#fee500]/90 px-4 py-2.5 text-center text-[0.84rem] font-semibold text-black/85">카카오 가입 쿠폰 3,000원이 적용됐어요</p>
+          ) : want === "message" && ready.memberCoupon === "none" && ready.messagePrice === RITUAL_PRICE_KRW ? (
+            <a
+              href={`/api/auth/kakao?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/me")}`}
+              className="mb-3 flex items-center justify-center gap-1.5 rounded-xl bg-[#fee500] px-4 py-2.5 text-[0.86rem] font-semibold text-black/85"
+            >
+              카카오로 3초 가입하고 3,000원 더 할인 ({KAKAO_COUPON_PRICE_KRW.toLocaleString()}원)
+            </a>
+          ) : null}
           <InAppBrowserNotice orderNumber={orderNumber} />
           {isCombo ? (
             comboOk ? (
