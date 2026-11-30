@@ -471,7 +471,7 @@ export default function PreviewExperience({
   const [situation, setSituation] = useState<Situation | null>(null);
   /* 11/30 A-1~6: 지수·신호등·시점·궁합·첫 문장 */
   const [signals, setSignals] = useState<RitualSignals | null>(null);
-  /* 첫 구매가 마감 시각 (신청 후 24시간 · 서버가 정함) */
+  /* 첫 구매가 마감 시각 (신청 후 72시간 · 서버가 정함) */
   const [offerEndsAt, setOfferEndsAt] = useState<number | null>(null);
   const [showLoading, setShowLoading] = useState(false);
   const [slowNote, setSlowNote] = useState(false); // 15초 이상 걸릴 때 안심 문구
@@ -868,7 +868,7 @@ export default function PreviewExperience({
   /* 메시지 결제는 항상 product=message 를 명시 (책·패키지를 봤다가 돌아와도 메시지 가격으로) */
   const messageHref = `${payHref}&product=message`;
   const bundleHref = `${payHref}&product=bundle`;
-  /* 첫 구매 24시간이면 패키지도 할인가 (서버가 보낸 마감 시각이 있을 때만) */
+  /* 첫 구매 72시간이면 패키지도 할인가 (서버가 보낸 마감 시각이 있을 때만) */
   const offerOn = !!offerEndsAt && offerEndsAt > Date.now();
   const bundleNow = offerOn ? FIRST_OFFER_BUNDLE_PRICE_KRW : bundlePrice();
 
@@ -890,7 +890,7 @@ export default function PreviewExperience({
     want === "book" ? `${BOOK_PRICE_KRW.toLocaleString()}원` : want === "bundle" ? `${bundleNow.toLocaleString()}원` : priceText;
   /* 하단 고정 버튼은 폭이 좁아 짧은 문구 */
   const stickyLabel = want ? mainLabel : `재회 분석 지금 보기 · ${priceText}`;
-  /* 첫 구매 할인(신청 후 24시간)이 끝나 정가인 주문 — 왜 16,900원인지 밝힘 (11/18) */
+  /* 첫 구매 할인(신청 후 72시간)이 끝나 정가인 주문 — 왜 16,900원인지 밝힘 (11/18) */
   const offerExpired = !want && !offerOn && !isPromoActive() && price === regularPriceFor("message");
   const onCtaClick = (where: string) => {
     trackEvent("payment_cta_click", { order: orderNumber });
@@ -1395,7 +1395,7 @@ export default function PreviewExperience({
                 <b className="text-burgundy">{shownPriceText}</b> · 1회 결제 · 정기결제 없음
               </p>
               {offerExpired && (
-                <p className="-mt-1 mb-2 text-center text-[0.74rem] text-ivory-dim">첫 구매 할인(신청 후 24시간)이 끝나 정가로 안내돼요</p>
+                <p className="-mt-1 mb-2 text-center text-[0.74rem] text-ivory-dim">첫 구매 할인(신청 후 72시간)이 끝나 정가로 안내돼요</p>
               )}
               {ctaButton("offer", mainLabel)}
               <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[0.74rem] font-semibold text-ivory">
@@ -1565,7 +1565,7 @@ export default function PreviewExperience({
                 <b className="text-burgundy">{shownPriceText}</b> · 1회 결제 · 정기결제 없음
               </p>
               {offerExpired && (
-                <p className="-mt-1 mb-2 text-center text-[0.74rem] text-ivory-dim">첫 구매 할인(신청 후 24시간)이 끝나 정가로 안내돼요</p>
+                <p className="-mt-1 mb-2 text-center text-[0.74rem] text-ivory-dim">첫 구매 할인(신청 후 72시간)이 끝나 정가로 안내돼요</p>
               )}
               </div>
               {ctaButton("bottom", mainLabel)}
