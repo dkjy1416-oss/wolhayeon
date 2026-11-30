@@ -1047,6 +1047,43 @@ export default function PreviewExperience({
     </Link>
   );
 
+  const dontsBlock = (
+<section className="mt-10 px-6">
+        <div className="mx-auto max-w-[640px]">
+          <p className="font-display text-[1.08rem] font-semibold text-ivory">오늘은 이것만 하지 마세요</p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {(safety ? donts : donts.slice(0, 1)).map((c, i) => (
+              <li key={i} className="rounded-xl border border-gold-dim/20 bg-ink-soft px-4 py-3">
+                <p className="flex gap-2 text-[0.92rem] font-medium leading-[1.6] text-ivory">
+                  <span aria-hidden className="text-thread">✕</span>
+                  <span className="min-w-0">{c.action}</span>
+                </p>
+                <p className="mt-1 pl-5 text-[0.8rem] font-light leading-[1.8] text-ivory-dim">{c.why}</p>
+              </li>
+            ))}
+            {/* 11/23 지시문 P1: 나머지는 잠금 — 실제 문장은 화면(DOM)에 넣지 않는다 */}
+            {!safety &&
+              donts.slice(1).map((_, i) => (
+                <li key={`lock${i}`}>
+                  <button
+                    type="button"
+                    onClick={() => onLockClick(10 + i)}
+                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-dashed border-gold-dim/40 bg-ink-soft/60 px-4 py-3 text-left"
+                  >
+                    <span className="flex min-w-0 gap-2 text-[0.9rem] leading-[1.6] text-ivory-dim">
+                      <span aria-hidden className="text-thread">✕</span>
+                      <span aria-hidden className="select-none blur-[4px]">내 사연에서 피해야 할 행동</span>
+                      <span className="sr-only">잠긴 항목</span>
+                    </span>
+                    <span className="shrink-0 text-[0.76rem] text-burgundy">🔒 전체 결과에서</span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </section>
+  );
+
   return (
     <div className="paper fade-in min-h-[100svh] pb-28">
       {/* ---------- 01. 결과 헤더 — 11/20 지시문 v3: 캐릭터는 작게, 바로 질문과 답 ---------- */}
@@ -1143,9 +1180,10 @@ export default function PreviewExperience({
             {/* 장면 2 — 설명하는 월화: 질문 → 판단 → 근거 → 가능성 → 기간 → 잠금 */}
             <section className="mt-6" aria-label="내 질문과 월화의 판단">
               {/* 11/27 운영자 요청: 글이 길어지는 판단 구간 앞에 루프 하나 — 얼굴이 위쪽인 상반신(휴대폰 보는 월화), 말풍선은 아래쪽부터 */}
-              <TalkMedia video="/book/v3/w-phone2.mp4" image="/book/v3/w-phone2.webp" alt="휴대폰을 보는 월화" />
+              {/* 11/30 C-2: 신호 패널이 있으면 큰 영상 루프는 빼서 결제 버튼까지 짧게 */}
+              {!(signals && !safety) && <TalkMedia video="/book/v3/w-phone2.mp4" image="/book/v3/w-phone2.webp" alt="휴대폰을 보는 월화" />}
               <TalkThread
-                className="relative z-10 -mt-[20%]"
+                className={signals && !safety ? "relative z-10" : "relative z-10 -mt-[20%]"}
                 lines={[
                   { who: "me", text: `“${q.q}”`, tag: name ? `${name}님이 물어본 질문` : "내가 물어본 질문" },
                   { who: "w", text: oneLine, tag: "월화의 현재 판단", strong: true },
@@ -1241,14 +1279,16 @@ export default function PreviewExperience({
                     ),
                   },
                   /* 11/27 운영자 요청: 7일 순서 다음, 궁금한 질문 앞에 루프 하나 — 얼굴이 위쪽인 '글 쓰는 월화', 위아래는 흐리게 */
-                  {
-                    who: "raw",
-                    node: (
-                      <div className="pointer-events-none -mx-4 -mb-[4%] mt-4">
-                        <TalkMedia video="/book/v3/w-final.mp4" image="/book/v3/w-final.webp" alt="편지를 쓰는 월화" />
-                      </div>
-                    ),
-                  },
+                  ...(signals && !safety
+                    ? []
+                    : [{
+                        who: "raw" as const,
+                        node: (
+                          <div className="pointer-events-none -mx-4 -mb-[4%] mt-4">
+                            <TalkMedia video="/book/v3/w-final.mp4" image="/book/v3/w-final.webp" alt="편지를 쓰는 월화" />
+                          </div>
+                        ),
+                      }]),
                   { who: "w", text: "그리고 아마 다음은 이게 궁금할 거예요." },
                   ...q.next.map((t) => ({ who: "me" as const, text: t })),
                   { who: "w", text: `그 답은 ${who}의 사연으로만 쓸 수 있어서, 여기까지만 보여 드려요.` },
@@ -1285,41 +1325,7 @@ export default function PreviewExperience({
       })()}
       <div ref={stickyStartRef} aria-hidden />
 
-      {/* ---------- 04. 오늘은 이것만 하지 마세요 (최대 3개) ---------- */}
-      <section className="mt-10 px-6">
-        <div className="mx-auto max-w-[640px]">
-          <p className="font-display text-[1.08rem] font-semibold text-ivory">오늘은 이것만 하지 마세요</p>
-          <ul className="mt-3 flex flex-col gap-2">
-            {(safety ? donts : donts.slice(0, 1)).map((c, i) => (
-              <li key={i} className="rounded-xl border border-gold-dim/20 bg-ink-soft px-4 py-3">
-                <p className="flex gap-2 text-[0.92rem] font-medium leading-[1.6] text-ivory">
-                  <span aria-hidden className="text-thread">✕</span>
-                  <span className="min-w-0">{c.action}</span>
-                </p>
-                <p className="mt-1 pl-5 text-[0.8rem] font-light leading-[1.8] text-ivory-dim">{c.why}</p>
-              </li>
-            ))}
-            {/* 11/23 지시문 P1: 나머지는 잠금 — 실제 문장은 화면(DOM)에 넣지 않는다 */}
-            {!safety &&
-              donts.slice(1).map((_, i) => (
-                <li key={`lock${i}`}>
-                  <button
-                    type="button"
-                    onClick={() => onLockClick(10 + i)}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-dashed border-gold-dim/40 bg-ink-soft/60 px-4 py-3 text-left"
-                  >
-                    <span className="flex min-w-0 gap-2 text-[0.9rem] leading-[1.6] text-ivory-dim">
-                      <span aria-hidden className="text-thread">✕</span>
-                      <span aria-hidden className="select-none blur-[4px]">내 사연에서 피해야 할 행동</span>
-                      <span className="sr-only">잠긴 항목</span>
-                    </span>
-                    <span className="shrink-0 text-[0.76rem] text-burgundy">🔒 전체 결과에서</span>
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </div>
-      </section>
+      {!PAYMENTS_OPEN && dontsBlock}
 
 
       {/* ---------- 4. 전체 결과에서 받는 것 (유형별) ---------- */}
@@ -1408,6 +1414,9 @@ export default function PreviewExperience({
               </p>
             </div>
           </section>
+
+          {/* 11/30 C-2: '오늘은 이것만 하지 마세요'는 첫 가격 카드 아래로 */}
+          {dontsBlock}
 
           {/* ---------- 11/23 재구성 ⑤ v2: 편지 장면 화면 가득 + 월화가 편지 첫 줄을 읽어 줌 ---------- */}
           <section className="mt-10" aria-label="결제 후 받는 편지">
