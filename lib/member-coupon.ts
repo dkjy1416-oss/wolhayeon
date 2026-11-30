@@ -14,7 +14,7 @@ export async function memberCouponState(): Promise<"none" | "available" | "used"
     const id = await currentMemberId();
     if (!id) return "none";
     const m = await getMember(id);
-    if (!m) return "none";
+    if (!m || m.provider === "email") return "none"; // 쿠폰은 카카오 가입 회원만
     return m.coupon_paid_order ? "used" : "available";
   } catch {
     return "none";
@@ -28,7 +28,7 @@ export async function withMemberCoupon(orderNumber: string, price: number): Prom
     const id = await currentMemberId();
     if (!id) return price;
     const m = await getMember(id);
-    if (!m || m.coupon_paid_order) return price;
+    if (!m || m.provider === "email" || m.coupon_paid_order) return price;
     const sb = getSupabaseAdmin();
     if (m.coupon_order && m.coupon_order !== orderNumber) {
       const prev = await sb.from("ritual_orders").select("payment_status").eq("order_number", m.coupon_order).maybeSingle();
