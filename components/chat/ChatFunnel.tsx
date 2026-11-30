@@ -312,12 +312,12 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
         <div className="mt-6 grid grid-cols-2 gap-3">
           {(
             [
-              ["on", "lover", "연인", "서운함이 쌓인 대화", "/wolhwa/doodle/doodle-c.webp"],
-              ["on", "some", "썸", "그 사람 신호의 가능성", "/wolhwa/doodle/doodle-b.webp"],
-              ["ex", "ex", "헤어진 사이", "연락해도 될지, 보낼 문장", "/wolhwa/doodle/doodle-a.webp"],
-              ["on", "crush", "짝사랑", "내가 더 기울어 있을 때", "/wolhwa/seoa/set/chibi.webp"],
-              ["on", "lost", "뜸해진 사이", "연락이 줄어든 흐름", "/wolhwa/doodle/doodle-d.webp"],
-              ["on", "", "다른 사이", "친구 · 가족 · 그 밖", "/wolhwa/seoa/set/cut_chin.webp"],
+              ["on", "lover", "연인", "서운함이 쌓인 대화", "/wolhwa/seoa/set/card_heart.webp"],
+              ["on", "some", "썸", "그 사람 신호의 가능성", "/wolhwa/seoa/set/finger_lip.webp"],
+              ["ex", "ex", "헤어진 사이", "연락해도 될지, 보낼 문장", "/wolhwa/seoa/set/letter_read.webp"],
+              ["on", "crush", "짝사랑", "내가 더 기울어 있을 때", "/wolhwa/seoa/set/chin_rest.webp"],
+              ["on", "lost", "뜸해진 사이", "연락이 줄어든 흐름", "/wolhwa/seoa/set/window_back.webp"],
+              ["on", "", "다른 사이", "친구 · 가족 · 그 밖", "/wolhwa/seoa/set/crystal_ball.webp"],
             ] as const
           ).map(([k, rel, t, sub, img]) => (
             <button
@@ -338,7 +338,8 @@ export default function ChatFunnel({ totals = null, reviews = [] }: { totals?: S
               }}
               className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] px-3 pb-4 pt-3 text-center active:scale-[0.98] active:border-[#e46b8a]"
             >
-              <img src={img} alt="" className={`h-20 w-20 rounded-2xl ${img.includes("/seoa/") ? "object-cover" : "bg-white object-contain p-1"}`} />
+              {/* 11/30 운영자 요청: 6칸 모두 서아 · 같은 방 배경 · 얼굴 위치 맞춤 */}
+              <img src={img} alt="" className="h-24 w-24 rounded-2xl object-cover object-[50%_12%] ring-1 ring-white/10" />
               <span className="mt-3 text-[1rem] font-bold text-ivory">{t}</span>
               <span className="mt-1 text-[0.74rem] leading-snug text-ivory-dim">{sub}</span>
             </button>
