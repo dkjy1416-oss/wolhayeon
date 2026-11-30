@@ -22,7 +22,7 @@ export default function BookShowcase() {
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <span className="text-[0.95rem] font-semibold text-ivory">책만 {PRICE.book.toLocaleString()}원</span>
-            <span className="text-[0.86rem] text-ivory-dim">· 관계 리추얼과 함께 받으면 미리보기 후 24시간 {PRICE.bundleFirst.toLocaleString()}원</span>
+            <span className="text-[0.86rem] text-ivory-dim">· 관계 리추얼과 함께 받으면 미리보기 후 72시간 {PRICE.bundleFirst.toLocaleString()}원</span>
           </div>
           <Link href="/book" className="mt-4 inline-flex h-12 items-center justify-center rounded-full border border-burgundy px-6 text-[0.92rem] font-semibold text-burgundy">
             책 자세히 보기

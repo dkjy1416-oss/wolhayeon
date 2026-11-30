@@ -29,7 +29,7 @@ export default function PricingSection() {
             <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-gold-dim pt-5">
               <div>
                 <p className="text-[0.84rem] text-ivory-dim">
-                  정가 {PRICE.regular.toLocaleString()}원 · 미리보기 후 24시간 안에 첫 구매하면
+                  정가 {PRICE.regular.toLocaleString()}원 · 미리보기 후 72시간 안에 첫 구매하면
                 </p>
                 <p className="mt-1 flex items-baseline gap-2">
                   <span className="font-display font-bold text-[2rem] text-burgundy">{PRICE.first.toLocaleString()}원</span>
@@ -60,7 +60,7 @@ export default function PricingSection() {
             <div className="rounded-2xl border border-gold-dim bg-ink-soft px-5 py-5">
               <p className="font-display text-[1.12rem] text-ivory">관계 리추얼 + 책 패키지</p>
               <p className="mt-1 text-[0.88rem] leading-[1.65] text-ivory-dim">
-                미리보기 후 24시간 {PRICE.bundleFirst.toLocaleString()}원 · 이후 {PRICE.bundleRegular.toLocaleString()}원
+                미리보기 후 72시간 {PRICE.bundleFirst.toLocaleString()}원 · 이후 {PRICE.bundleRegular.toLocaleString()}원
               </p>
               <Link href="/book" className="mt-2 inline-block text-[0.88rem] text-burgundy underline underline-offset-4">
                 책 실제 페이지 보기

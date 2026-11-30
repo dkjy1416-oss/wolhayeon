@@ -50,7 +50,7 @@ export default function HomeHero() {
           <p className="mt-4 text-[0.82rem] leading-[1.7] text-ivory-dim">
             미리보기 무료 · 전체 구성은 1회 구매
             <span className="block">
-              미리보기 후 24시간 안에 첫 구매하면 <b className="font-semibold text-gold">{PRICE.first.toLocaleString()}원</b>{" "}
+              미리보기 후 72시간 안에 첫 구매하면 <b className="font-semibold text-gold">{PRICE.first.toLocaleString()}원</b>{" "}
               <span className="opacity-80">(이후 {PRICE.regular.toLocaleString()}원)</span>
             </span>
           </p>
