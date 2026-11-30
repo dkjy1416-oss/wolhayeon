@@ -143,7 +143,21 @@ function storyOf(msgs: Msg[], me: string, partner: string) {
   const cells = Array.from({ length: nCells }, (_, i) => perDay.get(new Date(endDay - (nCells - 1 - i) * DAY).toISOString().slice(0, 10)) ?? 0);
   const maxCell = Math.max(1, ...cells);
   laughs.sort((a, b) => a - b);
+  /* 11/30 D-2: 관계 온도 (무료) — 말의 균형 · 상대 답장 속도 · 이야기한 날 비율 · 최근 2주 흐름 */
+  const spanAll = Math.max(1, spanDays);
+  const recent = cells.slice(-14).reduce((x, y) => x + y, 0) / 14;
+  const overall = two.length / spanAll;
+  const trend = overall ? Math.min(1.5, recent / overall) / 1.5 : 0;
+  const balance = two.length ? 1 - Math.abs(cnt.me - cnt.partner) / two.length : 0;
+  const pFast = fast.partner[1] ? fast.partner[0] / fast.partner[1] : 0;
+  const density = Math.min(1, perDay.size / spanAll / 0.7);
+  const parts = { balance, pFast, density, trend };
+  const temp = Math.max(5, Math.min(98, Math.round(25 * balance + 25 * pFast + 25 * density + 25 * trend)));
+  const weakest = (Object.entries(parts) as [keyof typeof parts, number][]).sort((x, y) => x[1] - y[1])[0][0];
   return {
+    temp,
+    weakest,
+    trendUp: recent >= overall,
     total: two.length,
     from,
     to,
@@ -360,6 +374,46 @@ export function StoryStep({
           <SeoaLine>{s.laughMax >= 6 ? `ㅋ 최고 기록은 ${s.laughMax}연타예요.` : "말버릇에는 그 사람의 온도가 묻어 있어요."}</SeoaLine>
         </>
       ),
+    },
+    {
+      kicker: "관계 온도",
+      title: `지금 이 방의 온도는\n${s.temp}°`,
+      body: (() => {
+        const st =
+          s.temp >= 80 ? ["뜨거움", "매일 닿아 있는 사이"]
+          : s.temp >= 60 ? ["따뜻함", "서로 챙기는 사이"]
+          : s.temp >= 40 ? ["미지근함", "온도 차가 생기기 시작한 사이"]
+          : s.temp >= 20 ? ["식어 가는 중", "한쪽이 더 기다리는 사이"]
+          : ["거의 멈춤", "대화가 끊겨 있는 사이"];
+        const why =
+          s.weakest === "balance" ? `말의 양이 ${more} 쪽으로 기울어 있어요.`
+          : s.weakest === "pFast" ? `${P}의 답장이 늦게 오는 편이에요.`
+          : s.weakest === "density" ? "이야기한 날보다 비어 있는 날이 더 많아요."
+          : "최근 2주 대화가 예전보다 줄었어요.";
+        return (
+          <>
+            <div className="relative h-4 rounded-full bg-gradient-to-r from-[#7fb2ff] via-[#f3d36b] to-[#e46b8a]">
+              <span className="absolute -top-1.5 h-7 w-1.5 -translate-x-1/2 rounded-full bg-white shadow" style={{ left: `${s.temp}%` }} />
+            </div>
+            <p className="mt-2 flex justify-between text-[0.7rem] text-ivory-dim">
+              <span>거의 멈춤</span>
+              <span>미지근</span>
+              <span>뜨거움</span>
+            </p>
+            <div className="mt-6 rounded-2xl bg-white/[0.06] px-4 py-4">
+              <p className="text-[0.78rem] text-ivory-dim">지금 단계</p>
+              <p className="mt-1 text-[1.25rem] font-bold text-ivory">
+                {st[0]} <span className="text-[0.95rem] font-semibold text-ivory-dim">· {st[1]}</span>
+              </p>
+              <p className="mt-2 text-[0.88rem] leading-[1.6] text-ivory">
+                {why} {s.trendUp ? "그래도 최근 흐름은 예전보다 활발해요." : "최근 흐름은 예전보다 조용해요."}
+              </p>
+            </div>
+            <p className="mt-3 text-[0.72rem] leading-[1.6] text-ivory-dim">말의 균형 · 답장 속도 · 이야기한 날 · 최근 2주 흐름으로 계산한 값이에요. 상대의 마음을 확인한 숫자는 아니에요.</p>
+            <SeoaLine>온도가 왜 이렇게 됐는지, 언제부터 달라졌는지는 실제 문장을 보고 읽어 드릴게요.</SeoaLine>
+          </>
+        );
+      })(),
     },
     {
       kicker: "숫자는 여기까지",

@@ -232,6 +232,17 @@ export default function ChatResultView({
         </div>
       )}
 
+      {/* 11/30 D-4: 리포트만 산 경우 다음 단계(재회 분석)로 이어지는 길 */}
+      {!bundleHref && o.product === "chat" && orderNumber !== "예시" && (
+        <div className="mt-10 rounded-2xl border border-[#e46b8a]/50 bg-ink-soft px-5 py-5 text-center">
+          <p className="text-[0.95rem] font-semibold text-ivory">대화 밖의 이야기도 정리하고 싶다면</p>
+          <p className="mt-1 text-[0.84rem] leading-[1.7] text-ivory-dim">헤어진 이유와 지금 마음을 3분만 들려주면, 월화가 내 사연으로 연락 기준과 보낼 문장을 정리해 드려요. 미리보기는 무료예요.</p>
+          <Link href="/apply?utm_source=chat_result&utm_content=report_next" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-gradient-to-b from-burgundy to-burgundy-deep font-semibold text-ivory">
+            재회 분석 무료 미리보기
+          </Link>
+        </div>
+      )}
+
       <p className="mt-10 text-center text-[0.74rem] leading-[1.8] text-ivory-dim">
         이 결과는 올려 주신 대화에서 보이는 패턴을 바탕으로 한 참고 의견이에요. 관계의 결과를 보장하지 않아요.
         <br />
