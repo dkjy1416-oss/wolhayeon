@@ -95,7 +95,7 @@ function compatOf(a?: number | null, b?: number | null, key = ""): RitualSignals
   } else if (d === 0) {
     base = 74;
     line = `같은 ${ZODIAC[za]}띠, 닮아서 편하지만 고집도 닮았어요.`;
-  } else if ((za + zb) % 12 === 1 || (za + zb) % 12 === 13 % 12) {
+  } else if ((za + zb) % 12 === 1) {
     base = 80;
     line = `${ZODIAC[za]}띠와 ${ZODIAC[zb]}띠는 서로의 빈자리를 채워 주는 짝이에요.`;
   }
