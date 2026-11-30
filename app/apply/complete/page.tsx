@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { withMemberCoupon } from "@/lib/member-coupon";
+import { currentMemberId } from "@/lib/member-auth";
+import { attachMemberOrder } from "@/lib/member-store";
 import { CONTENT_VIEW_LINE } from "@/lib/content-access-policy";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
@@ -115,6 +117,9 @@ export default async function CompletePage({
       .single();
     if (!res.error && res.data) {
       row = res.data;
+      /* 11/30 보관함: 로그인한 회원이면 이 주문을 본인 보관함에 담음 */
+      const mid = await currentMemberId().catch(() => null);
+      if (mid) await attachMemberOrder(mid, orderNumber).catch(() => undefined);
       /* 상품 선택 반영 + 특가·사과 쿠폰 마감(10/4) 이후엔 정가로 맞춤.
          금액은 항상 서버가 상품 규칙으로 정한다. */
       if (row && row.payment_status === "pending" && isAllowedPrice(row.payment_amount)) {
