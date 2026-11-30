@@ -57,7 +57,7 @@ function escapeHtml(v: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** 리마인드 받은 때부터 24시간 첫 구매가 (lib/ritual-types offerAnchor 와 같은 규칙) */
+/** 리마인드 받은 때부터 72시간 첫 구매가 (lib/ritual-types offerAnchor 와 같은 규칙) */
 function deadlineText(endMs: number): string {
   return new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
@@ -121,7 +121,7 @@ function buildEmail(
     `· 상대의 반응에 따른 다음 행동`,
     `이 들어 있어요.`,
     ``,
-    `■ 이 메일을 받은 때부터 24시간, 첫 구매가 ${offer}원 (정가 ${regular}원) · ${until}까지`,
+    `■ 이 메일을 받은 때부터 72시간, 첫 구매가 ${offer}원 (정가 ${regular}원) · ${until}까지`,
     `1회 결제 · 결과를 열어보기 전이면 7일 안에 전액 환불`,
     `월하연은 결과를 보장하지 않아요. 관계를 돌아보는 참고 자료예요.`,
     ``,
@@ -163,7 +163,7 @@ function buildEmail(
       <span style="color:#d8d2c6;">이 들어 있어요.</span>
     </p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid rgba(201,169,110,.3);border-radius:12px;"><tr><td bgcolor="#120e0b" style="background-color:#120e0b;border-radius:12px;padding:14px 18px;">
-      <p style="font-size:12px;line-height:1.9;color:#c9a96e;margin:0;">이 메일을 받은 때부터 24시간 · 첫 구매가</p>
+      <p style="font-size:12px;line-height:1.9;color:#c9a96e;margin:0;">이 메일을 받은 때부터 72시간 · 첫 구매가</p>
       <p style="font-size:14px;line-height:1.9;color:#efe9dc;margin:0;"><span style="color:#8d8779;text-decoration:line-through;">${regular}원</span> → <b>${offer}원</b> · ${escapeHtml(until)}까지</p>
       <p style="font-size:12px;line-height:1.9;color:#a9a294;margin:4px 0 0;">1회 결제 · 결과를 열어보기 전이면 7일 안에 전액 환불</p>
     </td></tr></table>
@@ -300,7 +300,7 @@ export async function POST(request: Request) {
       row.order_number
     )}&t=${encodeURIComponent(token)}&src=remind`;
     const pixelUrl = `${siteUrl}/api/remind/px?order=${encodeURIComponent(row.order_number)}&t=${encodeURIComponent(token)}&src=remind`;
-    /* 발송 직전 시각 기준 24시간 — 실제 기록(remind_sent_at)은 발송 직후라 안내한 마감보다 몇 초 늦게 끝나 손님에게 불리하지 않음 */
+    /* 발송 직전 시각 기준 72시간 — 실제 기록(remind_sent_at)은 발송 직후라 안내한 마감보다 몇 초 늦게 끝나 손님에게 불리하지 않음 */
     const sendStart = Date.now();
     const mail = buildEmail(
       row.applicant_name ?? "",
