@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import SubShell from "@/components/home4/SubShell";
 import { COLUMNS, columnBySlug, colPal } from "@/lib/home/columns";
 
-/** 11/26 운영자 요청: 칼럼 글 화면 — 2차 디자인. 새 홈 확인 전까지 검색 노출 차단. */
+/** 11/26 운영자 요청: 칼럼 글 화면 — 2차 디자인. 12/02 검색 노출 허용. */
 export function generateStaticParams() {
   return COLUMNS.map((c) => ({ slug: c.slug }));
 }
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: c ? `${c.title} | 월화의 칼럼` : "월화의 칼럼",
     description: c?.summary,
-    robots: { index: false, follow: false },
+    alternates: { canonical: c ? `https://thewolha.com/column/${c.slug}` : undefined },
   };
 }
 
