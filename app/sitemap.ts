@@ -6,19 +6,14 @@ const SITE = "https://thewolha.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  /* noindex 페이지(/apply·/reviews·/watch·/free 일부)는 넣지 않음 — 서치콘솔 오류 방지 */
   const pages: Array<[string, number, MetadataRoute.Sitemap[number]["changeFrequency"]]> = [
     ["/", 1, "weekly"],
     ["/home", 0.9, "weekly"],
-    ["/apply", 0.9, "weekly"],
     ["/chat", 0.9, "weekly"],
     ["/book", 0.7, "monthly"],
-    ["/reviews", 0.7, "weekly"],
     ["/column", 0.7, "weekly"],
-    ["/watch", 0.5, "weekly"],
-    ["/free/love-score", 0.6, "monthly"],
-    ["/free/mbti", 0.6, "monthly"],
     ["/free/no-send", 0.6, "monthly"],
-    ["/free/zodiac", 0.6, "monthly"],
     ["/guide", 0.4, "monthly"],
     ["/business", 0.3, "yearly"],
     ["/privacy", 0.3, "yearly"],
