@@ -27,6 +27,8 @@ export const metadata: Metadata = {
       "연락해야 할까, 기다려야 할까. 그 마음이 사랑인지 미련인지 — 월화가 무료로 먼저 읽어줘요.",
     images: ["/og-image.png"],
   },
+  /* 12/02 검색 노출: 사이트 소유 확인 (구글 서치콘솔) */
+  verification: { google: "8VUHe603iZBOtFXIFBblS_7y98uRo1Cwit8RlNPJQtc" },
 };
 
 export const viewport: Viewport = {
