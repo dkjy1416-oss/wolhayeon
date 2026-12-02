@@ -8,10 +8,11 @@ window.PRIVSAFER_CONFIG = {
   demoMode: false,
 
   // 12/02: 'request' = 결제 없이 가입 신청만 받기 (토스 연동 승인 전). 'toss' = 토스 결제
-  payMode: 'request',
+  payMode: 'toss',
 
   // 토스페이먼츠 클라이언트 키 (개발자센터 > API 키). 테스트 키는 test_ck_ 로 시작
-  tossClientKey: '',
+  tossClientKey: '', // 비워 두면 /api/privsafer/config 에서 받아 씀
+  configEndpoint: '/api/privsafer/config',
 
   // 결제 성공·실패 후 돌아올 페이지 (배포 도메인 기준)
   successUrl: window.location.origin + '/PrivSafer/success.html',

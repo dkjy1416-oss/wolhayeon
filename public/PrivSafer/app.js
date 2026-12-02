@@ -287,6 +287,14 @@
 
   /* 실결제: 주문 생성(서버) → 토스 결제창 → success.html → 결제 승인(서버) */
   function livePay() {
+    /* 12/02: 클라이언트 키는 서버 설정에서 받아 옴 */
+    if (!CFG.tossClientKey && CFG.configEndpoint && !M.keyTried) {
+      M.keyTried = true; M.busy = true; renderModal();
+      fetch(CFG.configEndpoint).then(function (r) { return r.json(); })
+        .then(function (j) { CFG.tossClientKey = (j && j.clientKey) || ''; M.busy = false; livePay(); })
+        .catch(function () { M.busy = false; livePay(); });
+      return;
+    }
     if (!CFG.tossClientKey || !CFG.orderEndpoint) { M.err = '결제 설정이 아직 완료되지 않았습니다. 상담 신청으로 문의해 주세요.'; renderModal(); return; }
     M.busy = true; M.err = ''; renderModal();
     fetch(CFG.orderEndpoint, {
