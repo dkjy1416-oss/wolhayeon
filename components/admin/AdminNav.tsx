@@ -15,6 +15,7 @@ const ITEMS: { href: string; label: string }[] = [
   { href: "/admin/marketing", label: "상세 통계" },
   { href: "/admin/cs", label: "고객센터" },
   { href: "/admin/reviews", label: "후기" },
+  { href: "/admin/PrivSafer", label: "PrivSafer" },
 ];
 
 export default function AdminNav() {
