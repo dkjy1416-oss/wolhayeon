@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   /* 12/02 검색 노출: 사이트 소유 확인 (구글 서치콘솔) */
-  verification: { google: "8VUHe603iZBOtFXIFBblS_7y98uRo1Cwit8RlNPJQtc" },
+  verification: { google: "8VUHe603iZBOtFXIFBblS_7y98uRo1Cwit8RlNPJQtc", other: { "naver-site-verification": "9f3f6dd86063f605e68e230e2cb6aeb7a28c1117" } },
 };
 
 export const viewport: Viewport = {
