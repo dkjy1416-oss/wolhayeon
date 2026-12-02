@@ -3,11 +3,11 @@ import Link from "next/link";
 import SubShell from "@/components/home4/SubShell";
 import { COLUMNS, colPal } from "@/lib/home/columns";
 
-/** 11/26 운영자 요청: 칼럼 게시판 — 2차 디자인 (파스텔 카드 + 낙서 캐릭터). 새 홈 확인 전까지 검색 노출 차단. */
+/** 11/26 운영자 요청: 칼럼 게시판 — 2차 디자인 (파스텔 카드 + 낙서 캐릭터). 12/02 검색 노출 허용. */
 export const metadata: Metadata = {
   title: "월화의 칼럼 | 월하연 月下緣",
   description: "헤어진 뒤 24시간, 단답이 왔을 때, 보내기 전 3단계 — 재회를 고민할 때 읽는 월화의 칼럼.",
-  robots: { index: false, follow: false },
+  alternates: { canonical: "https://thewolha.com/column" },
 };
 
 export default function ColumnList() {
